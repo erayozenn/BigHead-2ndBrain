@@ -8,7 +8,8 @@ Wins log: the first Markdown table whose header starts with `id`, columns
     id | date | project | result | baseline → after | skills | evidence
 CV: every list item (outside frontmatter, callouts and code fences) is a claim and must cite
 one or more wins rows as [W3] or [W3, W7]; every number in it must appear in the cited rows'
-date, result or baseline cells.
+date, result or baseline cells. A strong ownership verb (designed, led, built...) the cited rows
+do not use gives a `strong_verb` warning.
 
 Prints JSON: {ok, rows, bullets, last_date, next_id, errors, warnings}; exit 0 when there are no
 errors, 1 otherwise, 2 on bad arguments. Standard library only.
@@ -29,6 +30,46 @@ REF_ID_RE = re.compile(r"W\d+")
 # A number not glued to a letter, digit, underscore or dot on the left, nor to a letter/digit on the right.
 NUMBER_RE = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*(?![\w])")
 BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(\S.*)$")
+WORD_RE = re.compile(r"[A-Za-z]+")
+# Ownership and scope verbs that often overstate a share of the work. A CV bullet that uses one
+# the cited rows do not use gets a warning: the skill then reads the evidence page and keeps or
+# softens the word. English only; a heuristic, so a warning, never an error.
+STRONG_VERBS = {
+    "architect": ["architect", "architects", "architected", "architecting"],
+    "build": ["build", "builds", "built", "building"],
+    "champion": ["champion", "champions", "championed", "championing"],
+    "conceive": ["conceive", "conceives", "conceived", "conceiving"],
+    "create": ["create", "creates", "created", "creating"],
+    "design": ["design", "designs", "designed", "designing"],
+    "devise": ["devise", "devises", "devised", "devising"],
+    "direct": ["direct", "directs", "directed", "directing"],
+    "found": ["founded", "founding"],
+    "head": ["headed", "heading"],
+    "invent": ["invent", "invents", "invented", "inventing"],
+    "lead": ["lead", "leads", "led", "leading"],
+    "orchestrate": ["orchestrate", "orchestrates", "orchestrated", "orchestrating"],
+    "originate": ["originate", "originates", "originated", "originating"],
+    "own": ["own", "owns", "owned", "owning"],
+    "pioneer": ["pioneer", "pioneers", "pioneered", "pioneering"],
+    "spearhead": ["spearhead", "spearheads", "spearheaded", "spearheading"],
+}
+FORM_TO_VERB = {form: verb for verb, forms in STRONG_VERBS.items() for form in forms}
+
+
+def strong_verbs(text):
+    """Return {verb: first word as written} for the strong verbs in text (whole words only).
+
+    A `co-` prefix ("co-designed", "co-led") is the shared, softened form and does not count.
+    """
+    found = {}
+    for m in WORD_RE.finditer(text):
+        word = m.group(0)
+        if text[max(0, m.start() - 3):m.start()].lower() == "co-":
+            continue
+        verb = FORM_TO_VERB.get(word.lower())
+        if verb and verb not in found:
+            found[verb] = word
+    return found
 
 
 def problem(path, line, code, detail):
@@ -156,7 +197,7 @@ def parse_wins(path, vault, errors, warnings):
     return rows
 
 
-def check_cv(path, rows, errors):
+def check_cv(path, rows, errors, warnings):
     try:
         lines = read_lines(path)
     except FileNotFoundError:
@@ -202,6 +243,15 @@ def check_cv(path, rows, errors):
         if missing:
             errors.append(problem(path, lineno, "number_not_in_row",
                                   f"{', '.join(missing)} not in {', '.join(refs)}"))
+            continue
+        row_verbs = set()
+        for r in refs:
+            row_verbs |= set(strong_verbs(rows[r]["result"]))
+        unbacked = [word for verb, word in strong_verbs(claim).items() if verb not in row_verbs]
+        if unbacked:
+            warnings.append(problem(path, lineno, "strong_verb",
+                                    f"{', '.join(unbacked)} not in {', '.join(refs)}; "
+                                    "check the evidence page for who did that part"))
     return count
 
 
@@ -215,7 +265,7 @@ def main(argv=None):
         parser.error("--wins is required")
     errors, warnings = [], []
     rows = parse_wins(args.wins, args.vault, errors, warnings)
-    bullets = check_cv(args.cv, rows, errors) if args.cv else 0
+    bullets = check_cv(args.cv, rows, errors, warnings) if args.cv else 0
     ids = [int(ID_RE.match(r).group(1)) for r in rows]
     dates = sorted(r["date"] for r in rows.values() if DATE_RE.match(r["date"]))
     out = {

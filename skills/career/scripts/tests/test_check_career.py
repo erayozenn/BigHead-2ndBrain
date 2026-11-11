@@ -210,6 +210,63 @@ class CvTest(Base):
         data = self.check("--wins", wins, "--cv", cv, expect_code=1)
         self.assertEqual(self.codes(data), ["no_evidence", "number_not_in_row"])
 
+    def test_valid_cv_has_no_warnings(self):
+        cv = self.write("cv.md", "- Cut the test suite run time from 40 s to 12 s [W1]\n")
+        data = self.check("--wins", self.wins, "--cv", cv, expect_code=0)
+        self.assertEqual(data["warnings"], [])
+
+    def test_strong_verb_not_in_row_warns(self):
+        cv = self.write("cv.md", "- Cut run time to 12 s [W1]\n"
+                        "- Designed a retrieval benchmark reaching recall@5 of 0.82 [W3]\n")
+        data = self.check("--wins", self.wins, "--cv", cv, expect_code=0)
+        self.assertEqual(self.codes(data, "warnings"), ["strong_verb"])
+        warning = data["warnings"][0]
+        self.assertIn("cv.md:2", warning["where"])
+        self.assertIn("Designed", warning["detail"])
+        self.assertIn("W3", warning["detail"])
+
+    def test_strong_verb_mid_bullet_and_case(self):
+        cv = self.write("cv.md", "- Cut run time to 12 s and LED the profiling work [W1]\n"
+                        "- Raised coverage to 61% and architected the test layout [W2]\n")
+        data = self.check("--wins", self.wins, "--cv", cv, expect_code=0)
+        self.assertEqual(self.codes(data, "warnings"), ["strong_verb", "strong_verb"])
+
+    def test_strong_verb_backed_by_row_in_other_form(self):
+        wins = self.write("w.md", HEADER
+                          + "| W1 | 2026-03-02 | demo | Designed the cache layer, 3 s → 1 s | 3 s → 1 s | Python | [[demo]] |\n"
+                          "| W2 | 2026-03-05 | demo | Leading a team of 4 on the API | - | leadership | [[demo]] |\n")
+        cv = self.write("cv.md", "- Design of a cache layer cutting latency from 3 s to 1 s [W1]\n"
+                        "- Led a team of 4 on the API [W2]\n")
+        data = self.check("--wins", wins, "--cv", cv, expect_code=0)
+        self.assertEqual(data["warnings"], [])
+
+    def test_strong_verb_pooled_across_cited_rows(self):
+        wins = self.write("w.md", HEADER
+                          + "| W1 | 2026-03-02 | demo | Built a parser with 50 tests | - | Python | [[demo]] |\n"
+                          "| W2 | 2026-03-05 | demo | Parser speed 2 s → 1 s | 2 s → 1 s | Python | [[demo]] |\n")
+        cv = self.write("cv.md", "- Built a parser with 50 tests, 2 s to 1 s [W1, W2]\n"
+                        "- Built a faster parser, 2 s to 1 s [W2]\n")
+        data = self.check("--wins", wins, "--cv", cv, expect_code=0)
+        self.assertEqual(self.codes(data, "warnings"), ["strong_verb"])
+        self.assertIn("cv.md:2", data["warnings"][0]["where"])
+
+    def test_strong_verb_inside_other_word_ignored(self):
+        cv = self.write("cv.md", "- Cut run time to 12 s by redesigning fixtures for the designer team [W1]\n")
+        data = self.check("--wins", self.wins, "--cv", cv, expect_code=0)
+        self.assertEqual(data["warnings"], [])
+
+    def test_co_prefixed_verb_is_the_softened_form(self):
+        cv = self.write("cv.md", "- Co-designed fixtures that cut run time to 12 s, co-led with a teammate [W1]\n"
+                        "- Lead-designed fixtures, 12 s [W1]\n")
+        data = self.check("--wins", self.wins, "--cv", cv, expect_code=0)
+        self.assertEqual(self.codes(data, "warnings"), ["strong_verb"])
+        self.assertIn("cv.md:2", data["warnings"][0]["where"])
+
+    def test_strong_verb_bullet_with_error_reports_error_only(self):
+        cv = self.write("cv.md", "- Designed a 99-step pipeline [W1]\n")
+        data = self.check("--wins", self.wins, "--cv", cv, expect_code=1)
+        self.assertEqual(self.codes(data), ["number_not_in_row"])
+
     def test_utf8_turkish_text(self):
         wins = self.write("tr.md", HEADER + "| W1 | 2026-03-02 | demo | Yanıt süresi 3 sn → 1 sn | 3 sn → 1 sn | ölçüm | [[demo]] |\n")
         cv = self.write("cv.md", "- Yanıt süresini 3 sn'den 1 sn'ye indirdim [W1]\n")

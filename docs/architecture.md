@@ -104,8 +104,11 @@ can use the same memory:
   `areas/career/wins.md` must link the page that holds its number, and each CV bullet must cite
   wins rows (`[W3]`) whose cells contain every number in the bullet
   (`skills/career/scripts/check_career.py`; tests: `python -m unittest discover
-  skills/career/scripts/tests`). It checks that numbers are copied, not that a row is true or that
-  wording does not overstate; credit for teammates and AI assistants is a skill rule.
+  skills/career/scripts/tests`). It checks that numbers are copied, not that a row is true. Wording
+  gets a mechanical flag plus a skill step: a strong ownership verb (designed, led, built…) that
+  the cited rows do not use raises a `strong_verb` warning, and the skill then reads the evidence
+  page and keeps or softens the verb (English bullets only). Credit for teammates and AI assistants
+  is a skill rule.
 
 ## Safety layers
 

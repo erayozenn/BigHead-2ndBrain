@@ -116,8 +116,9 @@ Translate the `aliases` to the vault's chat language (the Turkish ones above are
 
 1. Run the checker on `areas/career/wins.md` with `--vault`. No page or no rows → say so and
    offer `wins` first. Fix nothing silently: report errors.
-2. Pick the rows that fit the role (its words against `project`, `result`, `skills`). With no role,
-   use all rows. If fewer than 3 fit, say so and list the closest ones.
+2. No role given → ask for one before drafting anything, with "all rows, no role" as one of the
+   choices. Then pick the rows that fit the role (its words against `project`, `result`,
+   `skills`); for "all rows", use every row. If fewer than 3 fit, say so and list the closest ones.
 3. Write one bullet per result (or per closely related group), in this shape:
    `- <action verb> <what> <how, briefly> <result with the row's numbers> [W3]` — about 15–30
    words, past tense, no first-person pronoun, the situation in a few words only if it is needed.
@@ -128,9 +129,17 @@ Translate the `aliases` to the vault's chat language (the Turkish ones above are
 4. Write the draft to a file in the session's scratchpad directory (never into the vault) and run
    the checker with `--cv` on it. For each error: fix the citation if the right row exists,
    otherwise drop the bullet. Repeat until it passes.
-5. Show the bullets, the dropped ones with the reason, and the rows not used. Say that the `[W..]`
-   tags stay in the vault copy and are removed when pasting into a real CV.
-6. On approval, save `areas/career/cv-<role-slug>.md` (`type: note`, `sensitivity: private`,
+5. Wording check — the checker sees numbers, not who did what. For each `strong_verb` warning
+   (designed, led, built, owned…), open the cited row's evidence page and find the sentence that
+   says who did that part: if it shows the user did it, keep the word; if a teammate, a reviewer
+   or an AI assistant did it, or the page does not say, use a weaker true verb (for example
+   "co-designed", "contributed to", "implemented", "tested"). Then reread every bullet against its
+   rows: tool, method and component names as the pages write them (an "evidence checker" stays an
+   evidence checker), and no wider scope than the pages show. Rerun the checker after changes.
+6. Show the bullets, the dropped ones with the reason, each changed or kept strong verb with the
+   page sentence behind it, and the rows not used. Say that the `[W..]` tags stay in the vault copy
+   and are removed when pasting into a real CV.
+7. On approval, save `areas/career/cv-<role-slug>.md` (`type: note`, `sensitivity: private`,
    `sources: []`, links to [[wins]] in the summary), run the checker on the saved page, and add a
    log line `## [YYYY-MM-DD] save | CV bullets for <role> (<n> bullets) ([[cv-<role-slug>]])`.
    An existing page for the role is updated only with approval, keeping a dated note of what
