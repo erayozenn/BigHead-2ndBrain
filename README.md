@@ -95,7 +95,7 @@ Then, in a session opened in a project folder:
   line, a wrong count or a bare `not done` is refused.
   Once the line is valid, that kind of command passes for the rest of the session; no list, no
   stop. It checks the form of the answer, not its truth.
-- **project, save, handoff, playbook, query, ingest, research-deep, exam and career** work there; the other
+- **project, save, handoff, playbook, query, ingest, research-deep, exam, career and challenge** work there; the other
   skills stay vault-only.
 - **"Save this"** works without a slash command: project decisions go to the hub (after you approve
   the change), general knowledge to the wiki, where the next project can find it.
@@ -155,10 +155,11 @@ is undocumented, so treat the counts as a signal, not proof.
 | `/bighead:exam <page> [n] [one-by-one] \| <project> defense [n] \| <topic> interview [n] [tr]` | Practice exam from a source or topic page and its linked concepts: mixed questions (definitions, calculations, why/when, comparisons), graded with a rubric citing the pages, weak topics and follow-ups. `defense` runs a viva on one project from its hub and project pages (why this choice, what was measured, threats to validity, what is next), one question at a time with a follow-up, and lists decisions whose reasons are not on the pages instead of inventing them. `interview` asks technical-interview questions in English (concepts, trade-offs, tell me about a project) from wiki pages and hubs. Writes nothing but a log line. |
 | `/bighead:research-deep <question> [quick\|deep]` | Research beyond the vault: wiki first, then the web for the gaps within a search budget; returns a cited brief with sources ranked by authority. Writes nothing itself — you pick sources to ingest and can save the brief. |
 | `/bighead:career wins [since YYYY-MM-DD] \| cv [role] [tr] \| match` | Career evidence: `wins` drafts measurable results from your hubs, status pages and log into `areas/career/wins.md` (date, project, result, baseline → after, skills, evidence link); `cv` writes STAR-style bullets for a role, each citing a wins row, and a script refuses any bullet whose numbers are not in the rows it cites and flags strong verbs ("designed", "led") the rows do not back, which are then checked against the evidence page; it asks for the role first; `match` grades a pasted job ad against the vault (shown / studied / missing) and points gaps to ingest, research or flashcards. Pages are private; writes only what you approve. |
+| `/bighead:challenge [<project> [decision] \| <idea>]` | Red-team a decision, plan or idea: its premises, the strongest counter-arguments from your own hubs, lessons, playbooks and wiki (each quoted and cited; general ones marked as not from the vault), what would have to be true, a pre-mortem and a verdict with the cheapest check first. Writes only a log line; offers a dated note on the hub decision if you approve. |
 | `/bighead:project new <name> \| open [name] \| standup [name] \| update <name>` | Project memory: one hub page per project (goal, repo pointer, current state, next step, decisions, lessons) that a cold session can continue from, plus an optional overview page with `## People` and `## Procedures` checklists and a status page. Next steps can carry a `📅` due date. `open` writes nothing and counts repo commits the hub has not seen; changes are written only after you approve them. |
 | `/bighead:playbook save <slug> \| use [slug] \| record <slug> \| retire <slug>` | Tested procedures: one page per reusable way of doing a job, with evidence tags on each step, the contexts it was tested in and its version history. `use` checks the procedure against its sources and gives a verdict first; only outcomes you approve are counted; it can propose promoting a playbook to a skill, but you decide. Nothing is deleted. |
 | `/bighead:today [focus]` | Start-of-day brief: hot cache, open threads, recent log, today's daily note, due cards and project steps due within 7 days → a short plan and one recall question. Writes nothing. |
-| `/bighead:weekly [YYYY-Www]` | Weekly review: what was added, changed and decided, gaps, threads, cards, three suggestions for next week; saved to `archive/` if you approve. |
+| `/bighead:weekly [YYYY-Www]` | Weekly review: what was added, changed and decided, gaps, threads, cards, project hubs that look out of date (old "As of" date or unseen repo commits) with an offer to update them, three suggestions for next week; saved to `archive/` if you approve. |
 
 Claude also picks these skills up on its own when your request matches (e.g. "ingest this paper").
 
@@ -257,6 +258,11 @@ some of that detail, not all. One small corpus, so treat this as a hint, not a b
   and keeping weak or conflicting evidence visible.
 - Julia Evans — [Get your work recognized: write a brag document](https://jvns.ca/blog/brag-documents/)
   (2019): the idea behind the `career` wins log.
+- [obsidian-second-brain](https://github.com/eugeniughelbur/obsidian-second-brain) by eugeniughelbur
+  (MIT) — ideas for a challenge command that red-teams a claim against your own vault history and
+  check-ins for notes that go stale (`challenge`, the `/weekly` hub check).
+- Gary Klein — "Performing a Project Premortem" (Harvard Business Review, 2007): the idea behind
+  the pre-mortem step in `challenge`.
 
 Ideas only: no code or text was copied from any of them; the rules and scripts here are written from
 scratch.

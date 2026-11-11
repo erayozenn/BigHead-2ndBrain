@@ -96,7 +96,7 @@ Bundan sonra bir proje klasöründe açılan oturumda:
   sayı yanlışsa ya da çıplak `not done` varsa reddeder. Satır
   geçerli olunca o komut türü oturumun geri kalanında geçer; liste yoksa durdurmaz. Cevabın
   biçimini kontrol eder, doğruluğunu değil.
-- **project, save, handoff, playbook, query, ingest, research-deep, exam ve career** orada çalışır; diğer
+- **project, save, handoff, playbook, query, ingest, research-deep, exam, career ve challenge** orada çalışır; diğer
   skill'ler yalnızca vault içinde çalışır.
 - **"Bunu kaydet"** slash komut olmadan çalışır: proje kararları hub'a (değişikliği onaylayınca),
   genel bilgi wiki'ye gider; sonraki proje onu oradan bulabilir.
@@ -158,10 +158,11 @@ sayıları kanıt değil, işaret olarak al.
 | `/bighead:exam <sayfa> [n] [one-by-one] \| <proje> defense [n] \| <konu> interview [n] [tr]` | Bir kaynak veya konu sayfasından ve linklediği kavramlardan deneme sınavı: karışık sorular (tanım, hesaplama, neden/ne zaman, karşılaştırma), sayfalara atıflı rubrikle puanlama, zayıf konular ve takip önerileri. `defense` bir projeyi hub'ı ve proje sayfalarından sözlü savunma gibi sorar (neden bu seçim, ne ölçüldü, sonucu ne bozabilir, sırada ne var), her soruya bir takip sorusuyla tek tek; gerekçesi sayfalarda olmayan kararları uydurmaz, listeler. `interview` wiki sayfaları ve hub'lardan İngilizce teknik mülakat soruları sorar (kavram, trade-off, "projeni anlat"). Log satırı dışında hiçbir şey yazmaz. |
 | `/bighead:research-deep <soru> [quick\|deep]` | Vault'un ötesinde araştırma: önce wiki, sonra eksikler için arama bütçesi içinde web; kaynakları otoriteye göre sıralanmış, atıflı bir rapor döner. Kendisi bir şey yazmaz — ingest edilecek kaynakları sen seçersin, raporu kaydedebilirsin. |
 | `/bighead:career wins [since YYYY-MM-DD] \| cv [rol] [tr] \| match` | Kariyer kanıtı: `wins` hub'larından, status sayfalarından ve log'dan ölçülebilir sonuçları `areas/career/wins.md`'ye taslak olarak çıkarır (tarih, proje, sonuç, önce → sonra, beceriler, kanıt linki); `cv` bir rol için STAR tarzı maddeler yazar, her biri bir wins satırına atıf yapar ve bir script, sayıları atıf yaptığı satırlarda olmayan maddeyi reddeder, satırların desteklemediği güçlü fiilleri ("designed", "led") işaretler ve bunlar kanıt sayfasıyla kontrol edilir; önce rolü sorar; `match` yapıştırdığın iş ilanını vault'la karşılaştırır (gösterilmiş / çalışılmış / eksik) ve eksikleri ingest, araştırma veya flashcard'a yönlendirir. Sayfalar private; yalnızca onayladığını yazar. |
+| `/bighead:challenge [<proje> [karar] \| <fikir>]` | Bir karara, plana ya da fikre karşı red-team: öncülleri, kendi hub'larından, derslerinden, playbook'larından ve wiki'nden en güçlü itirazlar (her biri alıntılı ve kaynaklı; genel olanlar "vault'tan değil" diye işaretli), ne doğru olmak zorunda, bir pre-mortem ve önce yapılacak en ucuz kontrolle bir hüküm. Yalnızca bir log satırı yazar; onaylarsan hub'daki karara tarihli bir not eklemeyi önerir. |
 | `/bighead:project new <ad> \| open [ad] \| standup [ad] \| update <ad>` | Proje belleği: her proje için temiz bir oturumun kaldığı yerden devam edebileceği tek bir ana sayfa (hedef, repo pointer'ı, güncel durum, sıradaki adım, kararlar, dersler); isteğe bağlı olarak `## People` ve `## Procedures` kontrol listeleri olan bir overview sayfası ve bir durum sayfası. Sıradaki adımlara `📅` teslim tarihi eklenebilir. `open` hiçbir şey yazmaz ve ana sayfanın görmediği repo commit'lerini sayar; değişiklikler ancak sen onaylayınca yazılır. |
 | `/bighead:playbook save <slug> \| use [slug] \| record <slug> \| retire <slug>` | Denenmiş prosedürler: bir işi yapmanın tekrar kullanılabilir her yolu için bir sayfa; adımlarda kanıt etiketleri, denendiği bağlamlar ve sürüm geçmişi. `use` önce prosedürü kaynaklarıyla karşılaştırıp bir hüküm verir; yalnızca onayladığın sonuçlar sayılır; bir playbook'u skill'e yükseltmeyi önerebilir ama kararı sen verirsin. Hiçbir şey silinmez. |
 | `/bighead:today [odak]` | Güne başlangıç: hot cache, açık thread'ler, son log, bugünkü daily note, vadesi gelen kartlar ve 7 gün içinde dolan proje adımları → kısa bir plan ve bir hatırlama sorusu. Hiçbir şey yazmaz. |
-| `/bighead:weekly [YYYY-Www]` | Haftalık değerlendirme: eklenen, değişen ve karar verilen şeyler, eksikler, thread'ler, kartlar, gelecek hafta için üç öneri; onaylarsan `archive/` içine kaydedilir. |
+| `/bighead:weekly [YYYY-Www]` | Haftalık değerlendirme: eklenen, değişen ve karar verilen şeyler, eksikler, thread'ler, kartlar, güncelliğini yitirmiş görünen proje hub'ları (eski "As of" tarihi veya görülmemiş repo commit'leri) ve güncelleme önerisi, gelecek hafta için üç öneri; onaylarsan `archive/` içine kaydedilir. |
 
 İsteğin uyduğunda Claude bu skill'leri kendiliğinden de kullanır (ör. "bu makaleyi ingest et").
 
@@ -261,6 +262,11 @@ Tek ve küçük bir derlem; bunu bir benchmark değil, bir ipucu olarak oku.
   ya da çelişen kanıtı görünür tutma fikirleri.
 - Julia Evans — [Get your work recognized: write a brag document](https://jvns.ca/blog/brag-documents/)
   (2019): `career` wins log'unun arkasındaki fikir.
+- eugeniughelbur'un [obsidian-second-brain](https://github.com/eugeniughelbur/obsidian-second-brain)
+  projesi (MIT) — kişinin kendi vault geçmişine karşı bir iddiayı red-team eden challenge komutu ve
+  eskiyen notlar için check-in fikirleri (`challenge`, `/weekly` hub kontrolü).
+- Gary Klein — "Performing a Project Premortem" (Harvard Business Review, 2007): `challenge`
+  içindeki pre-mortem adımının arkasındaki fikir.
 
 Yalnızca fikirler: hiçbirinden kod veya metin kopyalanmadı; buradaki kurallar ve script'ler
 sıfırdan yazıldı.

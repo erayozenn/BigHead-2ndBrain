@@ -68,6 +68,10 @@ can use the same memory:
   queries with `-R owner/repo` from the hub's `**Remote.**`, never run inside the repo, never at
   session start; `gh` failures come back as `ok: false` with the reason. `/today` stays offline
   and only offers it.
+- `/weekly` lists stale hubs through `skills/project/scripts/stale_hubs.py`: a non-archived hub
+  whose Current state "As of" date is more than 7 days old or missing, or whose local repo has
+  commits since "Last seen commit" (read-only git via `repo_state.report`; URL-only repos are not
+  checked). It only offers updates; hub edits go through `project update` with approval.
 - `hooks/procedures.py` (PreToolUse on Bash and PowerShell; `if` filters `git push*`,
   `gh pr create*`, `gh pr merge*` on Bash, and the script checks the command itself for clients
   without `if`): in a session with exactly one matching hub it denies the first call per session
@@ -83,7 +87,7 @@ can use the same memory:
   as answered), pruned after 7 days. Silent on its own errors; it checks the form of the answer,
   not its truth, and a command written another way is not seen. `usage_report.py` counts
   reminders, reruns by kind, answers, refused reruns and `n/a` / `user ok` entries.
-- The project, save, handoff, playbook, query, ingest, research-deep, exam and career skills fall back to
+- The project, save, handoff, playbook, query, ingest, research-deep, exam, career and challenge skills fall back to
   `vault_path` when the current folder is not a vault. The other skills stay vault-only.
 - Matching is code, not an instruction, because a wrong hub would be passed on with confidence.
 - "The session's folder" is `CLAUDE_PROJECT_DIR` when Claude Code sets it, not the event `cwd`:
