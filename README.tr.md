@@ -96,7 +96,7 @@ Bundan sonra bir proje klasöründe açılan oturumda:
   sayı yanlışsa ya da çıplak `not done` varsa reddeder. Satır
   geçerli olunca o komut türü oturumun geri kalanında geçer; liste yoksa durdurmaz. Cevabın
   biçimini kontrol eder, doğruluğunu değil.
-- **project, save, handoff, playbook, query, ingest, research-deep ve exam** orada çalışır; diğer
+- **project, save, handoff, playbook, query, ingest, research-deep, exam ve career** orada çalışır; diğer
   skill'ler yalnızca vault içinde çalışır.
 - **"Bunu kaydet"** slash komut olmadan çalışır: proje kararları hub'a (değişikliği onaylayınca),
   genel bilgi wiki'ye gider; sonraki proje onu oradan bulabilir.
@@ -157,6 +157,7 @@ sayıları kanıt değil, işaret olarak al.
 | `/bighead:review make <sayfa> \| quiz [deste]` | Bilgi kartları: bir wiki sayfasından hatırlama kartları taslağı çıkarır, onayladıklarını `cards/` içine ekler (Obsidian [Spaced Repetition](https://github.com/st3v3nmw/obsidian-spaced-repetition) formatı) ya da sohbette, vadesi gelenlerden başlayarak seni sınar. Mevcut kartlara ve zamanlamalarına asla dokunmaz. |
 | `/bighead:exam <sayfa> [n] [one-by-one] \| <proje> defense [n] \| <konu> interview [n] [tr]` | Bir kaynak veya konu sayfasından ve linklediği kavramlardan deneme sınavı: karışık sorular (tanım, hesaplama, neden/ne zaman, karşılaştırma), sayfalara atıflı rubrikle puanlama, zayıf konular ve takip önerileri. `defense` bir projeyi hub'ı ve proje sayfalarından sözlü savunma gibi sorar (neden bu seçim, ne ölçüldü, sonucu ne bozabilir, sırada ne var), her soruya bir takip sorusuyla tek tek; gerekçesi sayfalarda olmayan kararları uydurmaz, listeler. `interview` wiki sayfaları ve hub'lardan İngilizce teknik mülakat soruları sorar (kavram, trade-off, "projeni anlat"). Log satırı dışında hiçbir şey yazmaz. |
 | `/bighead:research-deep <soru> [quick\|deep]` | Vault'un ötesinde araştırma: önce wiki, sonra eksikler için arama bütçesi içinde web; kaynakları otoriteye göre sıralanmış, atıflı bir rapor döner. Kendisi bir şey yazmaz — ingest edilecek kaynakları sen seçersin, raporu kaydedebilirsin. |
+| `/bighead:career wins [since YYYY-MM-DD] \| cv [rol] [tr] \| match` | Kariyer kanıtı: `wins` hub'larından, status sayfalarından ve log'dan ölçülebilir sonuçları `areas/career/wins.md`'ye taslak olarak çıkarır (tarih, proje, sonuç, önce → sonra, beceriler, kanıt linki); `cv` bir rol için STAR tarzı maddeler yazar, her biri bir wins satırına atıf yapar ve bir script, sayıları atıf yaptığı satırlarda olmayan maddeyi reddeder; `match` yapıştırdığın iş ilanını vault'la karşılaştırır (gösterilmiş / çalışılmış / eksik) ve eksikleri ingest, araştırma veya flashcard'a yönlendirir. Sayfalar private; yalnızca onayladığını yazar. |
 | `/bighead:project new <ad> \| open [ad] \| standup [ad] \| update <ad>` | Proje belleği: her proje için temiz bir oturumun kaldığı yerden devam edebileceği tek bir ana sayfa (hedef, repo pointer'ı, güncel durum, sıradaki adım, kararlar, dersler); isteğe bağlı olarak `## People` ve `## Procedures` kontrol listeleri olan bir overview sayfası ve bir durum sayfası. Sıradaki adımlara `📅` teslim tarihi eklenebilir. `open` hiçbir şey yazmaz ve ana sayfanın görmediği repo commit'lerini sayar; değişiklikler ancak sen onaylayınca yazılır. |
 | `/bighead:playbook save <slug> \| use [slug] \| record <slug> \| retire <slug>` | Denenmiş prosedürler: bir işi yapmanın tekrar kullanılabilir her yolu için bir sayfa; adımlarda kanıt etiketleri, denendiği bağlamlar ve sürüm geçmişi. `use` önce prosedürü kaynaklarıyla karşılaştırıp bir hüküm verir; yalnızca onayladığın sonuçlar sayılır; bir playbook'u skill'e yükseltmeyi önerebilir ama kararı sen verirsin. Hiçbir şey silinmez. |
 | `/bighead:today [odak]` | Güne başlangıç: hot cache, açık thread'ler, son log, bugünkü daily note, vadesi gelen kartlar ve 7 gün içinde dolan proje adımları → kısa bir plan ve bir hatırlama sorusu. Hiçbir şey yazmaz. |
@@ -258,8 +259,10 @@ Tek ve küçük bir derlem; bunu bir benchmark değil, bir ipucu olarak oku.
 - AgriciDaniel'in [claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian) projesi
   (MIT) — index'ten önce okunan oturum hot cache'i, taslak döndüren salt-okur yardımcılar ve zayıf
   ya da çelişen kanıtı görünür tutma fikirleri.
+- Julia Evans — [Get your work recognized: write a brag document](https://jvns.ca/blog/brag-documents/)
+  (2019): `career` wins log'unun arkasındaki fikir.
 
-Yalnızca fikirler: ikisinden de kod veya metin kopyalanmadı; buradaki kurallar ve script'ler
+Yalnızca fikirler: hiçbirinden kod veya metin kopyalanmadı; buradaki kurallar ve script'ler
 sıfırdan yazıldı.
 
 ## Lisans

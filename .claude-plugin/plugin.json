@@ -12,7 +12,7 @@
     "vault_path": {
       "type": "directory",
       "title": "Vault folder",
-      "description": "Optional. Your vault's folder. Set it to use the vault from other project folders: sessions there get a pointer to the matching project hub, and the project, save, handoff, playbook, query, ingest and research-deep skills work there. Leave empty to use the kit only inside the vault."
+      "description": "Optional. Your vault's folder. Set it to use the vault from other project folders: sessions there get a pointer to the matching project hub, and the project, save, handoff, playbook, query, ingest, research-deep, exam and career skills work there. Leave empty to use the kit only inside the vault."
     }
   }
 }

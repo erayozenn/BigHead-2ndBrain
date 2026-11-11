@@ -83,7 +83,7 @@ can use the same memory:
   as answered), pruned after 7 days. Silent on its own errors; it checks the form of the answer,
   not its truth, and a command written another way is not seen. `usage_report.py` counts
   reminders, reruns by kind, answers, refused reruns and `n/a` / `user ok` entries.
-- The project, save, handoff, playbook, query, ingest, research-deep and exam skills fall back to
+- The project, save, handoff, playbook, query, ingest, research-deep, exam and career skills fall back to
   `vault_path` when the current folder is not a vault. The other skills stay vault-only.
 - Matching is code, not an instruction, because a wrong hub would be passed on with confidence.
 - "The session's folder" is `CLAUDE_PROJECT_DIR` when Claude Code sets it, not the event `cwd`:
@@ -100,12 +100,18 @@ can use the same memory:
   Conflicting evidence is kept, not hidden. Risky claims need two independent sources.
 - Freshness rule: every statement is timeless, dated, or a pointer. Undated present-tense facts
   that change are forbidden.
+- Career claims (`career` skill) are checked by code, not only by instruction: each row of
+  `areas/career/wins.md` must link the page that holds its number, and each CV bullet must cite
+  wins rows (`[W3]`) whose cells contain every number in the bullet
+  (`skills/career/scripts/check_career.py`; tests: `python -m unittest discover
+  skills/career/scripts/tests`). It checks that numbers are copied, not that a row is true or that
+  wording does not overstate; credit for teammates and AI assistants is a skill rule.
 
 ## Safety layers
 
 1. Rules in the vault's CLAUDE.md.
 2. Permission rules in the vault's `.claude/settings.json` (deny `.obsidian/` and secrets,
-   ask before any write to `raw/`, `projects/` or `playbooks/`, deny shell move/rename/delete). Treated as a safety net, not a wall.
+   ask before any write to `raw/`, `projects/`, `playbooks/` or `areas/`, deny shell move/rename/delete). Treated as a safety net, not a wall.
    They load only in sessions opened inside the vault; `additionalDirectories` grants file access
    without loading that folder's settings.
 3. Hooks: `hooks/guard.py`, a PreToolUse guard on Write/Edit/NotebookEdit — denies changes to
