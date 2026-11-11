@@ -25,6 +25,7 @@ MSYS_DRIVE = re.compile(r"^/([A-Za-z])(?=/|$)")
 REPO_LINE = re.compile(r"^\*\*Repo\.\*\*\s*(.*)$")
 REMOTE_LINE = re.compile(r"^\*\*Remote\.\*\*\s*(.*)$")
 BACKTICK = re.compile(r"`([^`]+)`")
+MD_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 URL_LIKE = re.compile(r"^(?:[a-z][a-z0-9+.-]*://|[^/\s]+@[^/\s:]+:)", re.IGNORECASE)
 HOST_PATH = re.compile(r"^[a-z0-9.-]+\.[a-z]{2,}(?::\d+)?/\S+", re.IGNORECASE)
 GIT_URL = re.compile(r"^\s*url\s*=\s*(.+?)\s*$")
@@ -153,10 +154,19 @@ def git_remotes(start: str) -> list[str]:
 
 
 def _first_value(rest: str) -> str | None:
-    found = BACKTICK.search(rest)
+    """The first value after the label: a backticked one, a markdown link's target or a word.
+
+    Only a value at the start counts, so a backticked sha later on the line is never taken for
+    the repo (spec-only test SH-12).
+    """
+    text = rest.strip()
+    found = BACKTICK.match(text)
     if found:
         return found.group(1).strip()
-    word = rest.strip().split()
+    link = MD_LINK.match(text)
+    if link:
+        return link.group(1).strip()
+    word = text.split()
     return word[0].rstrip(".,;)") if word else None
 
 

@@ -126,6 +126,21 @@ class VaultLocateTest(unittest.TestCase):
         self.assertIsNone(info["repo"])
         self.assertEqual(info["remote"], "github.com/me/web")
 
+    def test_read_hub_bare_url_before_backticked_sha(self):  # regression: spec-only test SH-12
+        for line in ("**Repo.** https://github.com/me/web. Last seen commit: `abc1234`",
+                     "**Repo.** git@github.com:me/web.git. Last seen commit: `abc1234`",
+                     "**Repo.** [web](https://github.com/me/web). Last seen commit: `abc1234`"):
+            self.add_hub("web", line)
+            info = vl.read_hub(os.path.join(self.vault, "projects", "web", "web.md"))
+            self.assertIsNone(info["repo"], line)
+            self.assertEqual(info["remote"], "github.com/me/web", line)
+
+    def test_read_hub_bare_path_before_backticked_sha(self):
+        bare = self.proj.replace("\\", "/")
+        self.add_hub("proj1", f"**Repo.** {bare}. Last seen commit: `abc1234`")
+        info = vl.read_hub(os.path.join(self.vault, "projects", "proj1", "proj1.md"))
+        self.assertEqual(vl.norm(info["repo"]), vl.norm(self.proj))
+
     def test_read_hub_none_repo(self):
         self.add_hub("idea", "**Repo.** none. Last seen commit: none")
         info = vl.read_hub(os.path.join(self.vault, "projects", "idea", "idea.md"))
