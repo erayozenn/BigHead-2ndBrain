@@ -15,7 +15,9 @@ A hub is projects/<name>/<name>.md; hubs with `status: archived` are skipped. Fo
   head, dirty from repo_state.py (dirty is reported, never a reason)
   reasons     why it is stale, in this order: old (age_days > days), no_as_of, unseen_commits,
               seen_unknown (sha not found or not an ancestor), no_last_seen (repo has commits
-              but the hub names none), repo_missing, repo_error
+              but the hub names none), last_seen_unreadable (repo has commits and the hub has a
+              "Last seen commit(s):" label but not one sha right after it), repo_missing,
+              repo_error
   stale       reasons is not empty
 
 Prints JSON {today, days, hubs, stale (names), skipped [{name, reason}]}. Exit 0 reported,
@@ -45,6 +47,7 @@ import vault_locate as vl  # noqa: E402
 
 AS_OF_RE = re.compile(r"\bAs of (\d{4}-\d{2}-\d{2})\b")
 LAST_SEEN_RE = re.compile(r"Last seen commit:\s*`?([0-9a-fA-F]{7,64}|none)`?", re.IGNORECASE)
+LAST_SEEN_LABEL_RE = re.compile(r"Last seen commits?\s*:", re.IGNORECASE)
 STATUS_RE = re.compile(r"^status:\s*(\S+)\s*$", re.MULTILINE)
 MAX_READ = 256 * 1024
 
@@ -118,14 +121,15 @@ def check_hub(name: str, path: str, vault: str, today: date, days: int, use_git:
         elif seen in ("unknown", "not_ancestor"):
             reasons.append("seen_unknown")
         elif seen == "none" and entry["head"]:
-            reasons.append("no_last_seen")
+            unreadable = not seen_match and LAST_SEEN_LABEL_RE.search(text)
+            reasons.append("last_seen_unreadable" if unreadable else "no_last_seen")
         elif seen == "repo_missing":
             reasons.append("repo_missing")
         elif seen == "error":
             reasons.append("repo_error")
 
-    order = ["old", "no_as_of", "unseen_commits", "seen_unknown", "no_last_seen", "repo_missing",
-             "repo_error"]
+    order = ["old", "no_as_of", "unseen_commits", "seen_unknown", "no_last_seen",
+             "last_seen_unreadable", "repo_missing", "repo_error"]
     entry["reasons"] = sorted(reasons, key=order.index)
     entry["stale"] = bool(reasons)
     return entry

@@ -68,7 +68,8 @@ Show in the chat first:
 7. **Learning** — cards added, due now, quiz or teach-back sessions mentioned in the log.
 8. **Project hubs** — one line per stale hub: `[[<name>]]` — reasons in plain words ("As of
    2026-03-02, 18 days old"; "12 commits since last seen `abc1234`"; "seen commit not found";
-   "repo folder missing"), and "uncommitted changes" when `dirty` is true. Fresh hubs: one line
+   "Last seen line not in the one-sha format, fix it with `project update`"; "repo folder
+   missing"), and "uncommitted changes" when `dirty` is true. Fresh hubs: one line
    naming them. Leave the section out when there are no hubs.
 9. **Next week** — exactly 3 suggestions, each concrete (a source to ingest, a gap to close, a
    decision to make, a stale hub to update), drawn from 5, 8 and hot.md NEXT.

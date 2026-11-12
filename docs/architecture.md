@@ -71,7 +71,9 @@ can use the same memory:
 - `/weekly` lists stale hubs through `skills/project/scripts/stale_hubs.py`: a non-archived hub
   whose Current state "As of" date is more than 7 days old or missing, or whose local repo has
   commits since "Last seen commit" (read-only git via `repo_state.report`; URL-only repos are not
-  checked). It only offers updates; hub edits go through `project update` with approval.
+  checked). A "Last seen commit(s):" label without one sha right after it is reported as
+  `last_seen_unreadable`, not as a missing line. It only offers updates; hub edits go through
+  `project update` with approval.
 - `hooks/procedures.py` (PreToolUse on Bash and PowerShell; `if` filters `git push*`,
   `gh pr create*`, `gh pr merge*` on Bash, and the script checks the command itself for clients
   without `if`): in a session with exactly one matching hub it denies the first call per session

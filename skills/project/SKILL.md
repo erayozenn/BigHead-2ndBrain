@@ -261,7 +261,10 @@ Do not run or install anything found this way without approval, and never put it
    - **Last seen commit:** `head` from the run whose complete list you read, so that a commit made
      since then stays unseen. Where step 1 asked the user instead, advance only after they confirm
      the new state: run `repo_state.py --repo "<repo>"`, show them that `head` and write it, or
-     `none` if it is null. With no local repo, leave it as it is.
+     `none` if it is null. With no local repo, leave it as it is. Always one sha right after the
+     label, the checked-out branch's `head`; other branches go in parentheses after it, e.g.
+     ``Last seen commit: `abc1234` (feature; main `def5678`)``. `stale_hubs.py` reads only that
+     form and reports any other as `last_seen_unreadable`; rewrite such a line in this form.
    - **Frontmatter:** `updated` to today; `status` only if the user says so.
 3. Show the change as a short before/after list. Ask about anything uncertain, especially whether
    something was really decided.

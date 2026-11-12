@@ -188,6 +188,20 @@ class RepoTests(Base):
         self.write_hub("alpha", hub(f"**Repo.** `{repo}`. Last seen commit: none"))
         self.assertEqual(self.by_name(self.report())["alpha"]["reasons"], ["no_last_seen"])
 
+    def test_last_seen_line_in_other_format_is_unreadable(self):
+        repo, shas = self.make_repo("r", commits=1)
+        line = f"**Repo.** `{repo}`. Last seen commits: `feature` `{shas[0][:7]}`, `main` `{shas[0][:7]}`"
+        self.write_hub("alpha", hub(line))
+        h = self.by_name(self.report())["alpha"]
+        self.assertIsNone(h["last_seen"])
+        self.assertEqual(h["reasons"], ["last_seen_unreadable"])
+
+    def test_last_seen_in_prose_is_not_a_line(self):
+        repo, _ = self.make_repo("r", commits=1)
+        extra = "\n## Lessons\n- the last seen commit was rewritten by a rebase\n"
+        self.write_hub("alpha", hub(f"**Repo.** `{repo}`.", extra=extra))
+        self.assertEqual(self.by_name(self.report())["alpha"]["reasons"], ["no_last_seen"])
+
     def test_repo_folder_missing(self):
         missing = os.path.join(self.tmp.name, "gone").replace("\\", "/")
         self.write_hub("alpha", hub(f"**Repo.** `{missing}`. Last seen commit: `abc1234`"))
