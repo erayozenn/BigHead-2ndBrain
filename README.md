@@ -92,7 +92,8 @@ Then, in a session opened in a project folder:
   command with one added comment line that answers every item, for example
   `# bighead-checklist: 1 done; 2 n/a: no CSS changed; 3 user ok: push without the screenshot`.
   The hook counts the entries (`;` separates them, so it cannot appear inside one): a missing
-  line, a wrong count or a bare `not done` is refused.
+  line, a wrong count or a bare `not done` is refused. An entry may carry a short note in
+  parentheses, such as `1 done (tests pass)`.
   Once the line is valid, that kind of command passes for the rest of the session; no list, no
   stop. It checks the form of the answer, not its truth.
 - **project, save, handoff, playbook, query, ingest, research-deep, exam, career and challenge** work there; the other
@@ -122,8 +123,10 @@ kit folder) reads your Claude Code session transcripts and counts, for sessions 
 hub: was the hub read, were project files edited, was the hub updated, and how often project files
 changed with no hub update, plus how many procedure reminders were shown and how many reminded
 commands were run again. It reads only, calls no model, writes nothing, and names no project
-unless you add `--names`. The default window is 14 days (`--days 0` for all). The transcript format
-is undocumented, so treat the counts as a signal, not proof.
+unless you add `--names`. The default window is 14 days (`--days 0` for all); `--since YYYY-MM-DD`
+counts only the reminders from that day on, to measure after a change. A reminder that a resumed
+session's transcript repeats counts once. The transcript format is undocumented, so treat the
+counts as a signal, not proof.
 
 **Keep your transcripts.** Claude Code deletes session transcripts older than 30 days by default
 ([docs](https://code.claude.com/docs/en/claude-directory)). To measure or look back further, raise
@@ -215,7 +218,8 @@ project session denies the first such call per session and kind once, with the m
 from the project's overview page as the reason. A plain context note would reach Claude only after
 the command ran. The rerun must carry a `# bighead-checklist:` comment line with one entry per
 top-level list item (`done`, `n/a: <why>` or `user ok: <what the user allowed>`); in real use a deny
-text alone got per-item answers in none of 7 reminders. It is silent inside a vault, with no single
+text alone got per-item answers in none of 7 reminders. Quoted text, comments and heredoc bodies
+(unless the heredoc feeds a shell) are not read as commands. It is silent inside a vault, with no single
 matching hub, with no checklist, and on any error of its own; its state is one small file per
 session and kind in the plugin's data folder, removed after 7 days.
 

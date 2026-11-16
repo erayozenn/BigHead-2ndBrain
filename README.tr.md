@@ -93,7 +93,8 @@ Bundan sonra bir proje klasöründe açılan oturumda:
   komutu her maddeye cevap veren bir yorum satırı ekleyerek tekrar çalıştırır, örneğin
   `# bighead-checklist: 1 done; 2 n/a: CSS değişmedi; 3 user ok: ekran görüntüsüz push`.
   Hook girişleri sayar (`;` girişleri ayırır, bu yüzden bir girişin içinde geçemez): satır yoksa,
-  sayı yanlışsa ya da çıplak `not done` varsa reddeder. Satır
+  sayı yanlışsa ya da çıplak `not done` varsa reddeder. Bir giriş parantez içinde kısa bir not
+  taşıyabilir, örneğin `1 done (testler geçti)`. Satır
   geçerli olunca o komut türü oturumun geri kalanında geçer; liste yoksa durdurmaz. Cevabın
   biçimini kontrol eder, doğruluğunu değil.
 - **project, save, handoff, playbook, query, ingest, research-deep, exam, career ve challenge** orada çalışır; diğer
@@ -125,7 +126,9 @@ Claude Code oturum kayıtlarını okur ve notunda hub adı geçen oturumlar içi
 proje dosyaları düzenlendi mi, hub güncellendi mi ve proje dosyaları kaç kez hub güncellenmeden
 değişti; ayrıca kaç kontrol listesi hatırlatması gösterildiğini ve hatırlatılan komutların kaçının
 tekrar çalıştırıldığını sayar. Yalnızca okur, model çağırmaz, hiçbir şey yazmaz ve `--names` eklemedikçe proje adı
-vermez. Varsayılan aralık 14 gün (`--days 0` hepsi). Kayıt biçimi belgelenmemiş olduğu için
+vermez. Varsayılan aralık 14 gün (`--days 0` hepsi); `--since YYYY-AA-GG` yalnızca o günden
+sonraki hatırlatmaları sayar (bir değişiklikten sonra ölçmek için). Devam ettirilen bir oturumun
+kaydında tekrarlanan hatırlatma bir kez sayılır. Kayıt biçimi belgelenmemiş olduğu için
 sayıları kanıt değil, işaret olarak al.
 
 **Oturum kayıtlarını sakla.** Claude Code 30 günden eski oturum kayıtlarını varsayılan olarak siler
@@ -219,7 +222,8 @@ overview sayfasındaki uygun kontrol listesidir. Düz bir bağlam notu Claude'a 
 sonra ulaşırdı. Tekrar çalıştırılan komut, her üst düzey liste maddesi için bir giriş içeren bir
 `# bighead-checklist:` yorum satırı taşımalıdır (`done`, `n/a: <neden>` ya da `user ok: <kullanıcının
 izin verdiği şey>`); gerçek kullanımda yalnızca ret metni, 7 hatırlatmanın hiçbirinde madde madde
-cevap almadı. Vault içinde, tek bir hub eşleşmediğinde, liste olmadığında ve kendi hatasında sessiz
+cevap almadı. Tırnak içindeki metin, yorumlar ve heredoc gövdeleri (heredoc bir shell'e
+verilmiyorsa) komut olarak okunmaz. Vault içinde, tek bir hub eşleşmediğinde, liste olmadığında ve kendi hatasında sessiz
 kalır; durumu, eklentinin veri klasöründe oturum ve tür başına küçük bir dosyadır ve 7 gün sonra
 silinir.
 
