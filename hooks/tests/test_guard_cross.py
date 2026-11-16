@@ -191,6 +191,39 @@ class CrossFolderGuardTest(unittest.TestCase):
             self.assertEqual(self.decision(self.run_guard(self.shell(command, self.vault), cwd=self.vault)),
                              "deny", command)
 
+    def test_wrapped_or_piped_shell_heredoc_still_checked(self):
+        for command in ("sudo bash <<'EOF'\nrm wiki/page.md\nEOF", "env A=1 sh -s <<EOF\nmv hot.md x\nEOF",
+                        "cat <<'EOF' | sudo sh\nrm wiki/page.md\nEOF"):
+            self.assertEqual(self.decision(self.run_guard(self.shell(command, self.vault), cwd=self.vault)),
+                             "deny", command)
+
+    # Found 2026-11-16 with the procedures hook: quotes paired over the whole command let an
+    # apostrophe in a comment or heredoc body pair with a later one and hide what lies between.
+    def test_apostrophes_do_not_hide_a_delete(self):
+        for command in ("# it's tidy\nrm wiki/page.md\n# don't", "git commit -F - <<'EOF'\nit's\nEOF\n"
+                        "rm wiki/page.md # don't"):
+            self.assertEqual(self.decision(self.run_guard(self.shell(command, self.vault), cwd=self.vault)),
+                             "deny", command)
+        target = self.v("wiki", "page.md")
+        command = f"# it's tidy\nrm {target} # don't"
+        self.assertEqual(self.decision(self.run_guard(self.shell(command, self.proj), self.vault)), "deny")
+
+    def test_backslash_before_a_verb_does_not_hide_it(self):  # spec-only test E02, 2026-11-17
+        for command in ("\\rm wiki/page.md", "ls && \\mv hot.md x"):
+            self.assertEqual(self.decision(self.run_guard(self.shell(command, self.vault), cwd=self.vault)),
+                             "deny", command)
+
+    def test_powershell_here_string_does_not_hide_a_delete(self):
+        command = "$m = @'\nit's done\n'@\nRemove-Item wiki/page.md\nWrite-Output 'x'"
+        result = self.run_guard(self.shell(command, self.vault, tool="PowerShell"), cwd=self.vault)
+        self.assertEqual(self.decision(result), "deny")
+
+    def test_comments_and_data_heredocs_are_not_commands(self):
+        for command in ("git status # then rm the old draft", "git commit -F - <<'EOF'\nfix: rm stale note\nEOF",
+                        "python - <<'EOF'\nprint('mv is a verb')\nEOF"):
+            self.assertIsNone(self.decision(self.run_guard(self.shell(command, self.vault), cwd=self.vault)),
+                              command)
+
     def test_inside_vault_session_works_without_setting(self):
         self.assertEqual(self.decision(self.run_guard(self.shell("rm wiki/page.md", self.vault),
                                                       cwd=self.vault)), "deny")

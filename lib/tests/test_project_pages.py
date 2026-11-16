@@ -190,6 +190,21 @@ class KindsInTest(unittest.TestCase):
             with self.subTest(shell=shell):
                 self.assertEqual(pp.kinds_in(f"{shell} <<'EOF'\ngit push\nEOF"), ["push"])
 
+    def test_heredoc_behind_a_wrapper_or_piped_to_a_shell_is_code(self):
+        for cmd in ("sudo bash <<'EOF'\ngit push\nEOF", "env A=1 sh -s <<EOF\ngit push\nEOF",
+                    "sudo -u me bash <<EOF\ngit push\nEOF", "cat <<'EOF' | bash\ngit push\nEOF",
+                    "cat <<'EOF' | sudo sh -s\ngit push\nEOF"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(pp.kinds_in(cmd), ["push"])
+        self.assertEqual(pp.kinds_in("cat <<'EOF' | grep x\ngit push\nEOF"), [])
+
+    def test_powershell_here_string_is_quoted_text(self):
+        # In a here-string an apostrophe is plain text; pairing it would hide the push.
+        cmd = "$m = @'\nit's done\n'@\ngit push\nWrite-Output 'x'"
+        self.assertEqual(pp.kinds_in(cmd), ["push"])
+        self.assertEqual(pp.kinds_in('$m = @"\nit\'s done\n"@\ngit push\necho \'x\''), ["push"])
+        self.assertEqual(pp.kinds_in("$m = @'\ngit push\n'@\ngit status"), [])
+
     def test_commented_out_command_is_not_a_kind(self):
         self.assertEqual(pp.kinds_in("echo hi # && git push"), [])
         self.assertEqual(pp.kinds_in("# git push\ngit status"), [])

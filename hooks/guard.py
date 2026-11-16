@@ -28,7 +28,10 @@ Shell commands (Bash, PowerShell): a delete, move or redirect is denied when
 the command names a vault path (the vault around the session folder, or the
 plugin option `vault_path`), or when the session runs inside a vault. This is
 a heuristic over the command text, not a parser; it never blocks on its own
-errors, so a guard bug cannot lock up every shell command.
+errors, so a guard bug cannot lock up every shell command. The text is read in
+shell order (lib/project_pages.shell_code): quoted text, comments and heredoc
+bodies that do not feed a shell are not commands. Code inside quotes
+(`bash -c 'rm x'`) is therefore not seen.
 
 Limit: a hard link looks like an ordinary file, so one made outside raw/ is
 not protected.
@@ -55,12 +58,9 @@ SHELL_TOOLS = ("Bash", "PowerShell")
 WRITE_TOOLS = ("Write", "Edit", "NotebookEdit")
 FREE_TOPS = ("wiki", "cards")
 FREE_FILES = ("index.md", "log.md", "hot.md")
-QUOTED = re.compile(r""""[^"]*"|'[^']*'""")
-# `cat <<EOF ... EOF` with no pipe on its line writes text; its body is data, not commands.
-TEXT_HEREDOC = re.compile(r"""^(\s*cat\b[^\n|]*<<-?\s*['"]?(\w+)['"]?[^\n|]*)\n.*?\n\s*\2[ \t]*$""",
-                          re.MULTILINE | re.DOTALL)
+LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib")
 VERB = re.compile(
-    r"(?:^|[\s;&|(])(rm|rmdir|rd|del|erase|mv|move|ren|rename|unlink|shred|truncate|"
+    r"(?:^|[\s;&|(\\])(rm|rmdir|rd|del|erase|mv|move|ren|rename|unlink|shred|truncate|"
     r"remove-item|move-item|rename-item|clear-content|ri|mi|rni|clc)(?=\s|$)", re.IGNORECASE)
 GIT_VERB = re.compile(r"\bgit\b[^;&|]*?\s(rm|mv|clean)(?=\s|$)|\bgit\b[^;&|]*\sreset\s+--hard",
                       re.IGNORECASE)
@@ -209,8 +209,11 @@ def shell_check(event: dict) -> str | None:
     if not isinstance(command, str) or not command.strip():
         return None
     cwd = event.get("cwd") if isinstance(event.get("cwd"), str) else os.getcwd()
-    unquoted = QUOTED.sub(" ", TEXT_HEREDOC.sub(r"\1", command))
-    destructive = bool(VERB.search(unquoted) or GIT_VERB.search(unquoted))
+    if LIB not in sys.path:
+        sys.path.insert(0, LIB)
+    from project_pages import shell_code  # quotes emptied, comments and data heredocs dropped
+    code = shell_code(command)
+    destructive = bool(VERB.search(code) or GIT_VERB.search(code))
     if find_vaults(norm(from_msys(cwd))):
         if destructive:
             return "Shell deletes and moves are not allowed inside a vault; nothing is ever deleted."
