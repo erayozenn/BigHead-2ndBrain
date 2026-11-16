@@ -137,7 +137,9 @@ can use the same memory:
    outside a vault; fails closed inside one. On Bash/PowerShell it denies delete, move and
    redirect commands that name a vault path (the session's own vault or `vault_path`), and any such
    command run inside a vault — a text heuristic, not a parser (variables, globs and relative paths
-   from outside are not seen), which never blocks on its own errors; it adds about 0.2 s per shell
+   from outside are not seen), which never blocks on its own errors. It reads commands through the
+   same `lib/project_pages.shell_code` as the checklist hook (since 2026-11-17; before, quotes were
+   paired over the whole text, so an apostrophe in a comment or heredoc body could hide a delete); it adds about 0.2 s per shell
    command (measured on Windows). `hooks/validate.py`, a PostToolUse validator on
    Write/Edit — checks the written page against `lib/vault_schema.py` (frontmatter keys and values,
    dates, summary callout, past "Goes stale" month, BOM/CRLF) and returns problems as a `block`

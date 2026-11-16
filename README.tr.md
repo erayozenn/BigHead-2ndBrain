@@ -208,9 +208,11 @@ Her shell komutuna yaklaşık 0,2 sn ekler.
 
 **Sınırlar:** shell kontrolü bir ayrıştırıcı değil, metin sezgisidir. Değişkenler, glob'lar, vault
 dışından göreli yollar ve dolaylı silmeler (`python -c "os.remove(...)"`) görülmez; kalanını git
-geri alınabilir kılar. Vault içinde, metni yalnızca `rm` kelimesini içeren zararsız bir komutu da
-reddedebilir (ör. bir `git commit -F -` mesajı; tırnak içi metin ve `cat <<EOF` gövdeleri
-atlanır). `raw/` dışında oluşturulmuş, bir raw dosyasına giden hard link sıradan bir dosya gibi
+geri alınabilir kılar. Metni shell sırasıyla okur: tırnak içi metin, yorumlar, PowerShell
+here-string'leri ve heredoc gövdeleri (heredoc bir shell'e verilmiyorsa; `bash <<EOF` ya da
+`cat <<EOF | sh` verilir) komut sayılmaz, bu yüzden tırnak içindeki kod (`bash -c 'rm x'`) da
+görülmez. Geri kalan metinde fiil nerede olursa olsun sayılır; bu yüzden vault içinde zararsız
+bir `echo rm` ya da `grep -r rm .` da reddedilir, bir guard için güvenli taraf. `raw/` dışında oluşturulmuş, bir raw dosyasına giden hard link sıradan bir dosya gibi
 görünür, bu yüzden korunmaz.
 
 **Oturum başlangıcı.** Bir `SessionStart` hook'u "Başka proje klasörlerinden kullanım" bölümündeki

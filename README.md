@@ -206,8 +206,11 @@ adds about 0.2 s per shell command.
 
 **Limits:** the shell check is a text heuristic, not a parser. Variables, globs, relative paths
 from outside the vault and indirect deletes (`python -c "os.remove(...)"`) are not seen; git makes
-the rest reversible. Inside a vault it can also refuse a harmless command whose text only mentions
-`rm` (for example in a `git commit -F -` message; quoted text and `cat <<EOF` bodies are skipped).
+the rest reversible. It reads the text in shell order: quoted text, comments, PowerShell
+here-strings and heredoc bodies (unless the heredoc feeds a shell, as in `bash <<EOF` or
+`cat <<EOF | sh`) are not commands, so code inside quotes (`bash -c 'rm x'`) is not seen either.
+A verb anywhere in the rest counts, so inside a vault it also refuses a harmless `echo rm` or
+`grep -r rm .`; the safe side for a guard.
 A hard link to a raw file made outside `raw/` looks like an ordinary file, so it is not protected.
 
 **Session start.** A `SessionStart` hook adds the short note described in "Using it from other
