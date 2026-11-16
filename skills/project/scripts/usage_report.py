@@ -2,7 +2,7 @@
 """How project sessions use their hub, measured from Claude Code transcripts. Read-only, stdlib only.
 
 Usage:
-  usage_report.py [--projects-dir <dir>] [--days N] [--human] [--names]
+  usage_report.py [--projects-dir <dir>] [--days N] [--since YYYY-MM-DD] [--human] [--names]
 
 Reads the session transcripts `<projects-dir>/<folder>/<session>.jsonl` (default: the `projects`
 folder under CLAUDE_CONFIG_DIR, else ~/.claude/projects). Subagent transcripts are not read. A
@@ -17,9 +17,13 @@ For sessions whose note named a hub, after the first note:
   procedure_reminders  shell calls the procedure hook denied with its checklist (WP7)
   reran_after_reminder reminders followed by a successful shell call of the same kind (push, pr,
                        merge); the command text may differ
-  checklist_answered   reminders followed by a successful call of a reminded kind holding a valid
+  checklist_answered   reminders followed by a successful call of the same kind holding a valid
                        `# bighead-checklist:` line (WP8); answer_n_a / answer_user_ok count its entries
   checklist_refused    reruns the hook refused for a missing or malformed answer line
+
+--days picks transcripts by file time; --since narrows the four procedure counts to reminders and
+refusals dated that day (UTC) or later, to measure after a change. A resumed or forked session's
+transcript repeats earlier records: each denied call counts once, in the session listed first.
 
 The transcript format is undocumented and may change; lines it cannot read are counted under
 `skipped_lines`. Nothing is written anywhere. Output names no project or path unless --names.
@@ -32,6 +36,7 @@ import os
 import re
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
@@ -92,14 +97,20 @@ def result_text(c: dict) -> str:
     return ""
 
 
-def scan(path: Path) -> tuple[dict | None, int]:
-    """One session's facts, or None if the BigHead note never appears."""
+def scan(path: Path, since: str | None = None) -> tuple[dict | None, int]:
+    """One session's facts, or None if the BigHead note never appears.
+
+    `since` (YYYY-MM-DD, UTC) keeps only the reminders and refusals whose record is dated that
+    day or later; one without a timestamp cannot be placed and is left out. The result also
+    holds `_reminders` ({denied call id: {"reran", "answer"}}) and `_refused` (call ids), which
+    main() merges so that a reminder copied into a resumed transcript counts once.
+    """
     skipped = 0
     s = None
     calls: dict[str, tuple[str, dict]] = {}
     ok: set[str] = set()
     reminded: set[str] = set()
-    refused = 0
+    refused: set[str] = set()
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
@@ -136,8 +147,10 @@ def scan(path: Path) -> tuple[dict | None, int]:
                     if not c.get("is_error"):
                         ok.add(c.get("tool_use_id", ""))
                     elif PROCEDURE_TAG in result_text(c):
+                        if since and str(rec.get("timestamp", ""))[:10] < since:
+                            continue
                         if "Rerun refused" in result_text(c):
-                            refused += 1
+                            refused.add(c.get("tool_use_id", ""))
                         else:
                             reminded.add(c.get("tool_use_id", ""))
     if s is None:
@@ -164,29 +177,42 @@ def scan(path: Path) -> tuple[dict | None, int]:
         return set(pp.kinds_in(cmd)) if calls[t][0] in SHELL_TOOLS and isinstance(cmd, str) else set()
 
     # A rerun is a later successful shell call with a reminded kind; Claude often edits the
-    # command text in between (2026-11-10 finding), so exact text is not required.
-    reran, answered_ids = 0, set()
+    # command text in between (2026-11-10 finding), so exact text is not required. An answer
+    # is such a call holding a valid line: a valid line on another kind's command answers that
+    # kind's reminder, not this one (2026-11-13 finding).
+    reminders: dict[str, dict] = {}
     for tid in reminded:
         if tid not in calls:
             continue
         want = kinds(tid)
-        for t in order[order.index(tid) + 1:]:
-            if t in ok and want & kinds(t):
-                reran += 1
+        later = [t for t in order[order.index(tid) + 1:] if t in ok and want & kinds(t)]
+        answer = None
+        for t in later:
+            a = pp.parse_answer(calls[t][1]["command"], None)
+            if a["ok"]:
+                answer = {"call": t, "n_a": a["n_a"], "user_ok": a["user_ok"]}
                 break
-        for t in order[order.index(tid) + 1:]:
-            if t in ok and kinds(t) and pp.parse_answer(calls[t][1]["command"], None)["ok"]:
-                answered_ids.add(t)
-                break
-    n_a = user_ok = 0
-    for t in answered_ids:
-        a = pp.parse_answer(calls[t][1]["command"], None)
-        n_a, user_ok = n_a + a["n_a"], user_ok + a["user_ok"]
+        reminders[tid] = {"reran": bool(later), "answer": answer}
     s.update(hub_read=read, hub_read_with_shell=read or shell, edited_project=edited, hub_updated=updated,
-             procedure_reminders=len(reminded), reran_after_reminder=reran,
-             checklist_refused=refused, checklist_answered=len(answered_ids),
-             answer_n_a=n_a, answer_user_ok=user_ok)
+             _reminders=reminders, _refused=refused)
     return s, skipped
+
+
+def merge_reminders(sessions: list[dict]) -> tuple[dict, set]:
+    """Reminders and refusals of several sessions, each denied call counted once.
+
+    A resumed or forked session's transcript repeats the earlier records with the same call
+    ids; the copy that saw a rerun or an answer wins.
+    """
+    merged: dict[str, dict] = {}
+    refused: set[str] = set()
+    for s in sessions:
+        refused |= s["_refused"]
+        for tid, r in s["_reminders"].items():
+            m = merged.setdefault(tid, {"reran": False, "answer": None})
+            m["reran"] = m["reran"] or r["reran"]
+            m["answer"] = m["answer"] or r["answer"]
+    return merged, refused
 
 
 def main() -> None:
@@ -197,24 +223,38 @@ def main() -> None:
     ap.add_argument("--days", type=int, default=14, help="only transcripts changed in the last N days; 0 = all")
     ap.add_argument("--human", action="store_true", help="a readable table instead of JSON")
     ap.add_argument("--names", action="store_true", help="show project names (check before sharing)")
+    ap.add_argument("--since", default=None, metavar="YYYY-MM-DD",
+                    help="count only procedure reminders and refusals dated that day (UTC) or later")
     args = ap.parse_args()
+    if args.since is not None:
+        try:
+            if date.fromisoformat(args.since).isoformat() != args.since:
+                raise ValueError
+        except ValueError:
+            sys.exit(f"--since must be a date as YYYY-MM-DD, got: {args.since}")
     root = args.projects_dir or default_projects_dir()
     if not root.is_dir():
         sys.exit(f"no transcript folder: {root}")
     cutoff = time.time() - args.days * 86400 if args.days > 0 else None
 
     sessions, scanned, skipped = [], 0, 0
+    seen: set[str] = set()
     for path in sorted(root.glob("*/*.jsonl")):
         if cutoff is not None and path.stat().st_mtime < cutoff:
             continue
         scanned += 1
-        s, bad = scan(path)
+        s, bad = scan(path, args.since)
         skipped += bad
         if s is not None:
+            # A session's row counts the reminders first seen in it (see merge_reminders).
+            s["procedure_reminders"] = len(set(s["_reminders"]) - seen)
+            seen |= set(s["_reminders"])
             sessions.append(s)
 
     notes = {k: sum(1 for s in sessions if s["kind"] == k) for k in ("match", "none", "several")}
     match = [s for s in sessions if s["kind"] == "match"]
+    reminders, refused = merge_reminders(match)
+    answers = {r["answer"]["call"]: r["answer"] for r in reminders.values() if r["answer"]}
     summary = {
         "count": len(match),
         "hub_read": sum(s["hub_read"] for s in match),
@@ -222,10 +262,12 @@ def main() -> None:
         "edited_project": sum(s["edited_project"] for s in match),
         "hub_updated": sum(s["hub_updated"] for s in match),
         "edited_without_hub_update": sum(s["edited_project"] and not s["hub_updated"] for s in match),
-        "procedure_reminders": sum(s["procedure_reminders"] for s in match),
-        "reran_after_reminder": sum(s["reran_after_reminder"] for s in match),
-        **{k: sum(s[k] for s in match)
-           for k in ("checklist_refused", "checklist_answered", "answer_n_a", "answer_user_ok")},
+        "procedure_reminders": len(reminders),
+        "reran_after_reminder": sum(r["reran"] for r in reminders.values()),
+        "checklist_refused": len(refused),
+        "checklist_answered": sum(1 for r in reminders.values() if r["answer"]),
+        "answer_n_a": sum(a["n_a"] for a in answers.values()),
+        "answer_user_ok": sum(a["user_ok"] for a in answers.values()),
     }
     rows = [{"date": s["date"], "kind": s["kind"], "prompts": s["prompts"],
              **{k: s[k] for k in ("hub_read", "hub_read_with_shell", "edited_project", "hub_updated",
@@ -233,7 +275,7 @@ def main() -> None:
              **({"project": s["project"]} if args.names else {})} for s in sessions]
 
     if not args.human:
-        print(json.dumps({"days": args.days, "sessions_scanned": scanned,
+        print(json.dumps({"days": args.days, "since": args.since, "sessions_scanned": scanned,
                           "skipped_lines": skipped, "notes": notes, "match_sessions": summary,
                           "sessions": rows}, indent=2, ensure_ascii=False))
         return
@@ -244,7 +286,8 @@ def main() -> None:
         print(f"Hub matched ({summary['count']}): read {summary['hub_read']} "
               f"(with shell {summary['hub_read_with_shell']}); edited project files {summary['edited_project']}; "
               f"hub updated {summary['hub_updated']}; edited without hub update {summary['edited_without_hub_update']}; "
-              f"procedure reminders {summary['procedure_reminders']} (rerun {summary['reran_after_reminder']}, "
+              f"procedure reminders{' since ' + args.since if args.since else ''} "
+              f"{summary['procedure_reminders']} (rerun {summary['reran_after_reminder']}, "
               f"answered {summary['checklist_answered']}, refused reruns {summary['checklist_refused']}, "
               f"n/a {summary['answer_n_a']}, user ok {summary['answer_user_ok']})")
     yn = lambda b: "yes" if b else "-"  # noqa: E731

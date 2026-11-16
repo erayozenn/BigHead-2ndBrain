@@ -187,6 +187,70 @@ class UsageReportTest(unittest.TestCase):
         self.assertEqual(s["reran_after_reminder"], 1)
         self.assertIn("answered 1", self.report("--human"))
 
+    # --- measurement of 2026-11-16: a window start, forked transcripts, answers per reminder ---
+
+    FULL = '[bighead procedures] Stopped once: before `git push` in project "demo": ...'
+    VALID = "\n# bighead-checklist: 1 done; 2 n/a: none"
+
+    @staticmethod
+    def denied_at(tid, content, ts=None):
+        rec = {"type": "user", "message": {"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": tid, "is_error": True, "content": content}]}}
+        if ts:
+            rec["timestamp"] = ts
+        return rec
+
+    def test_since_counts_only_later_reminders(self):
+        self.session("p1", "a", [note(), prompt(),
+                                 tool("Bash", "t1", command="git push"),
+                                 self.denied_at("t1", self.FULL, "2026-11-09T23:59:59.000Z"),
+                                 tool("Bash", "t2", command="git push" + self.VALID), result("t2"),
+                                 tool("Bash", "t3", command="gh pr create --fill"),
+                                 self.denied_at("t3", self.FULL, "2026-11-10T00:00:00.000Z"),
+                                 tool("Bash", "t4", command="gh pr create --fill"),
+                                 self.denied_at("t4", "[bighead procedures] Rerun refused: ...",
+                                                "2026-11-10T00:01:00.000Z"),
+                                 tool("Bash", "t5", command="git push"), self.denied_at("t5", self.FULL)])
+        every = self.report()
+        self.assertIsNone(every["since"])
+        self.assertEqual(every["match_sessions"]["procedure_reminders"], 3)
+        data = self.report("--since", "2026-11-10")
+        s = data["match_sessions"]
+        self.assertEqual(data["since"], "2026-11-10")
+        # t1 is before the date; t5 has no timestamp, so it cannot be placed in the window
+        self.assertEqual((s["procedure_reminders"], s["checklist_answered"], s["checklist_refused"]), (1, 0, 1))
+        self.assertEqual(data["sessions"][0]["procedure_reminders"], 1)
+        self.assertIn("since 2026-11-10", self.report("--human", "--since", "2026-11-10"))
+
+    def test_since_must_be_a_date(self):
+        self.session("p1", "a", [note(), prompt()])
+        for bad in ("yesterday", "2026-13-01", "10-11-2026"):
+            with self.subTest(bad=bad):
+                res = subprocess.run([sys.executable, SCRIPT, "--projects-dir", self.projects, "--since", bad],
+                                     capture_output=True, text=True, encoding="utf-8", timeout=60)
+                self.assertNotEqual(res.returncode, 0)
+
+    def test_reminder_copied_into_a_resumed_transcript_counts_once(self):
+        start = [note(), prompt(), tool("Bash", "t1", command="git push"), self.denied_at("t1", self.FULL)]
+        self.session("p1", "a", start)                       # the first transcript ends at the reminder
+        self.session("p1", "b", start + [tool("Bash", "t2", command="git push" + self.VALID), result("t2")])
+        data = self.report()
+        s = data["match_sessions"]
+        self.assertEqual((s["procedure_reminders"], s["reran_after_reminder"], s["checklist_answered"]), (1, 1, 1))
+        self.assertEqual(s["answer_n_a"], 1)
+        self.assertEqual(sum(r["procedure_reminders"] for r in data["sessions"]), 1)
+
+    def test_answer_counts_only_for_a_reminder_of_its_kind(self):
+        # Real use 2026-11-13: a push rerun with a malformed line, then a PR with a valid one.
+        self.session("p1", "a", [note(), prompt(),
+                                 tool("Bash", "t1", command="git push"), self.denied_at("t1", self.FULL),
+                                 tool("Bash", "t2", command="git push\n# bighead-checklist: 1 done (x), 2 n/a: y"),
+                                 result("t2"),
+                                 tool("Bash", "t3", command="gh pr create --fill"), self.denied_at("t3", self.FULL),
+                                 tool("Bash", "t4", command="gh pr create --fill" + self.VALID), result("t4")])
+        s = self.report()["match_sessions"]
+        self.assertEqual((s["procedure_reminders"], s["reran_after_reminder"], s["checklist_answered"]), (2, 2, 1))
+
 
 if __name__ == "__main__":
     unittest.main()
