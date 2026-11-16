@@ -40,7 +40,7 @@ templates. It is NOT a vault. Personal vaults are separate, private repos.
 10. Raise `version` in `plugin.json` before any push meant to reach users. Installed copies stay on
     their cached version until that string changes, however many commits are pushed.
 
-## Roadmap (current: public v0.6.0; Phase 3 — search & eval)
+## Roadmap (current: public v0.7.1; Phase 3d — career and challenge, v0.8.0 in progress)
 0 Prep (done) · 1a Kit skeleton + templates · 1b Personal vault from templates, permission tests ·
 2a Skills: ingest, query, save, handoff + init → v0.1, sanitizer (done; stays private) ·
 2b lint + PostToolUse validation hook + PreToolUse guard hook → install test, credits, public (done) ·
