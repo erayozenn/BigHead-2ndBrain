@@ -85,7 +85,8 @@ def example(n: int) -> str:
 
 
 ANSWER_RULE = ("Each `<answer>` is `done`, `n/a: <why>` or `user ok: <what the user allowed>`, "
-               "in list order, separated by `;` (no `;` inside an entry).")
+               "in list order, separated by `;` (no `;` inside an entry). A short note may follow "
+               "in parentheses: `1 done (tests pass)`.")
 
 
 def needed(lists: list[tuple[str, str]]) -> int:

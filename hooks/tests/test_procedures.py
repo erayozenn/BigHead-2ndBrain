@@ -195,6 +195,23 @@ class ProceduresTest(unittest.TestCase):
         self.assertIn("no `;` inside an entry", self.denied(self.run_hook("git push")))
         self.assertIn("no `;` inside an entry", self.denied(self.run_hook("git push")))
 
+    def test_malformed_rerun_with_apostrophes_is_refused_not_missed(self):
+        # Real use 2026-11-12/13: an apostrophe in the commit heredoc and one in a malformed answer
+        # line hid `git push` from the hook, so the push ran with no valid answer.
+        commit = "git commit -q -F - <<'EOF'\nAdd to the owner's list\nEOF\ngit push -q"
+        self.denied(self.run_hook(commit))
+        reason = self.denied(self.run_hook(
+            commit + "\n# bighead-checklist: 1 done (branch ok), 2 n/a: the repo's file has no rule"))
+        self.assertIn("Rerun refused", reason)
+        self.silent(self.run_hook(
+            commit + "\n# bighead-checklist: 1 done (branch ok); 2 n/a: the repo's file has no rule"))
+
+    def test_note_in_parentheses_is_stated_and_accepted(self):
+        # Real use 2026-11-13: evidence written after `done` in parentheses was refused twice.
+        self.assertIn("in parentheses", self.denied(self.run_hook("git push")))
+        self.assertIn("in parentheses", self.denied(self.run_hook("git push")))
+        self.silent(self.run_hook("git push # bighead-checklist: 1 done (own branch); 2 n/a (no tests touched)"))
+
     def test_marker_from_0_7_0_counts_as_answered(self):
         import hashlib
         folder = os.path.join(self.state, "procedures")

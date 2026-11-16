@@ -168,6 +168,41 @@ class KindsInTest(unittest.TestCase):
     def test_answer_comment_is_not_a_kind(self):
         self.assertEqual(pp.kinds_in("git push\n# bighead-checklist: 1 done; 2 done"), ["push"])
 
+    # Real use 2026-11-12/13: an apostrophe in a commit-message heredoc and one in the answer
+    # line paired up as a quoted span that hid `git push`, so the hook stayed silent.
+    def test_apostrophes_in_heredoc_body_and_comment_do_not_hide_a_kind(self):
+        base = "git commit -q -F - <<'EOF'\nAdd to the owner's list\nEOF\ngit push -q"
+        self.assertEqual(pp.kinds_in(base), ["push"])
+        self.assertEqual(pp.kinds_in(base + "\n# bighead-checklist: 1 done; 2 n/a: the repo's file has no rule"),
+                         ["push"])
+
+    def test_apostrophes_in_two_comments_do_not_hide_a_kind(self):
+        self.assertEqual(pp.kinds_in("# don't skip\ngit push\n# it's fine"), ["push"])
+
+    def test_heredoc_body_is_data(self):
+        cmd = "git commit -F - <<EOF\nNote\ngit push\nEOF\ngit status"
+        self.assertEqual(pp.kinds_in(cmd), [])
+        self.assertEqual(pp.kinds_in("cat <<-\"END\" > notes.txt\n\tgh pr create --fill\n\tEND\ngit push"),
+                         ["push"])
+
+    def test_heredoc_fed_to_a_shell_is_code(self):
+        for shell in ("bash", "sh", "/usr/bin/bash", "zsh -s"):
+            with self.subTest(shell=shell):
+                self.assertEqual(pp.kinds_in(f"{shell} <<'EOF'\ngit push\nEOF"), ["push"])
+
+    def test_commented_out_command_is_not_a_kind(self):
+        self.assertEqual(pp.kinds_in("echo hi # && git push"), [])
+        self.assertEqual(pp.kinds_in("# git push\ngit status"), [])
+
+    def test_hash_inside_a_word_or_quotes_is_not_a_comment(self):
+        self.assertEqual(pp.kinds_in('git commit -m "fix #12" && git push'), ["push"])
+        self.assertEqual(pp.kinds_in("echo a#b && git push"), ["push"])
+
+    def test_here_string_and_unclosed_quote_keep_later_commands_visible(self):
+        self.assertEqual(pp.kinds_in('cat <<< "x" && git push'), ["push"])
+        self.assertEqual(pp.kinds_in("echo it's && git push"), ["push"])
+        self.assertEqual(pp.kinds_in("echo it\\'s && git push && echo isn\\'t"), ["push"])
+
 
 class CountItemsTest(unittest.TestCase):
     def test_top_level_list_lines(self):
@@ -210,6 +245,24 @@ class ParseAnswerTest(unittest.TestCase):
 
     def test_unknown_entry(self):
         self.assertEqual(self.check("git push # bighead-checklist: 1 ok; 2 done", 2)["problem"], "entry")
+
+    # Real use 2026-11-13: Claude wrote evidence after `done` in parentheses and was refused twice.
+    def test_note_in_parentheses_is_allowed(self):
+        a = self.check("git push\n# bighead-checklist: 1 done (own branch, message ok); "
+                       "2 n/a (dry run); 3 user ok (push without the screenshot)", 3)
+        self.assertTrue(a["ok"], a)
+        self.assertEqual((a["done"], a["n_a"], a["user_ok"]), (1, 1, 1))
+        self.assertTrue(self.check("git push # bighead-checklist: done(tests pass)", 1)["ok"])
+
+    def test_note_in_parentheses_does_not_soften_the_rules(self):
+        self.assertEqual(self.check("git push # bighead-checklist: 1 not done (later)", 1)["problem"], "not done")
+        for entry in ("n/a ()", "user ok ( )", "done (open", "done tests pass"):
+            with self.subTest(entry=entry):
+                self.assertEqual(self.check(f"git push # bighead-checklist: 1 {entry}", 1)["problem"], "entry")
+
+    def test_comma_separated_entries_are_refused(self):
+        a = self.check("git push # bighead-checklist: 1 done (a, b), 2 n/a: no PR, 3 n/a: none", 3)
+        self.assertFalse(a["ok"])
 
     def test_zero_items_needs_one_entry(self):
         self.assertTrue(self.check("git push # bighead-checklist: done", 0)["ok"])

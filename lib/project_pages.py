@@ -51,20 +51,105 @@ def section(text: str, heading: str) -> str | None:
 
 # --- reminded shell commands and the checklist answer line (procedures hook, usage report) ---
 
-QUOTED = re.compile(r""""(?:\\.|[^"\\])*"|'[^']*'""")
+DOUBLE_QUOTED = re.compile(r'"(?:\\.|[^"\\])*"')
+HEREDOC = re.compile(r"""<<-?[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([A-Za-z_][\w.-]*))""")
+SHELLS = ("bash", "sh", "zsh", "dash", "ksh")
 SEPARATORS = re.compile(r"&&|\|\||[;|&\n]")
 ENV_PREFIX = re.compile(r"^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+")
 GIT_PUSH = re.compile(r"^git(?:\s+(?:-C|-c)\s+\S+|\s+--?[\w-]+(?:=\S+)?)*\s+push(?:\s|$)")
 GH_PR = re.compile(r"^gh(?:\s+(?:-R|--repo)\s+\S+)?\s+pr\s+(create|merge)(?:\s|$)")
 ITEM_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+\S")
 ANSWER_RE = re.compile(r"#[ \t]*bighead-checklist:[ \t]*([^\n]*)", re.IGNORECASE)
-ENTRY_RE = re.compile(r"^(?:\d+[.):]?\s+)?(done|not done|n/a|user ok)\s*(?::\s*(.*))?$", re.IGNORECASE)
+ENTRY_RE = re.compile(r"^(?:\d+[.):]?\s+)?(done|not done|n/a|user ok)\s*(?::\s*(.*)|\((.*)\))?$",
+                      re.IGNORECASE)
+
+
+def _feeds_shell(simple_command: str) -> bool:
+    """True when a simple command runs a shell, so its heredoc body is code, not data."""
+    words = ENV_PREFIX.sub("", simple_command.strip()).split()
+    if not words:
+        return False
+    name = words[0].replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return (name[:-4] if name.endswith(".exe") else name) in SHELLS
+
+
+def shell_code(command: str) -> str:
+    """The command with quoted text emptied and comments and heredoc bodies removed.
+
+    One pass in shell order, so an apostrophe in a comment or a heredoc body cannot pair with a
+    later one and hide the commands between them (real use 2026-11-12/13). A `#` starts a comment
+    only at the start of a word. A heredoc body is data unless the heredoc feeds a shell
+    (`bash <<EOF`); a quote that never closes is kept as a plain character, so what follows
+    stays visible. A backslash before a newline does not join the lines: in PowerShell a path
+    may end in a backslash, and reading one command too many only reminds once more.
+    A text heuristic for Bash and PowerShell, not a parser.
+    """
+    out: list[str] = []
+    current: list[str] = []   # the simple command being read, for _feeds_shell
+    pending: list[str] = []   # terminators of data heredocs opened on this line
+    i, n = 0, len(command)
+    while i < n:
+        ch = command[i]
+        if ch == "\n":
+            out.append(ch)
+            current = []
+            i += 1
+            for word in pending:
+                while i < n:
+                    end = command.find("\n", i)
+                    line = command[i:end if end != -1 else n]
+                    i = end + 1 if end != -1 else n
+                    if line.strip() == word:
+                        break
+            pending = []
+            continue
+        if ch == "\\" and i + 1 < n and command[i + 1] != "\n":
+            out.append(command[i:i + 2])
+            current.append(command[i:i + 2])
+            i += 2
+            continue
+        if ch == "'":
+            end = command.find("'", i + 1)
+            if end != -1:
+                out.append("''")
+                current.append("''")
+                i = end + 1
+                continue
+        elif ch == '"':
+            m = DOUBLE_QUOTED.match(command, i)
+            if m:
+                out.append("''")
+                current.append("''")
+                i = m.end()
+                continue
+        elif ch == "#" and (i == 0 or command[i - 1] in " \t\n;&|("):
+            end = command.find("\n", i)
+            i = end if end != -1 else n
+            continue
+        elif ch == "<" and command.startswith("<<<", i):
+            out.append("<<<")
+            i += 3
+            continue
+        elif ch == "<" and command.startswith("<<", i):
+            m = HEREDOC.match(command, i)
+            if m:
+                if not _feeds_shell("".join(current)):
+                    pending.append(m.group(1) or m.group(2) or m.group(3))
+                i = m.end()
+                continue
+        out.append(ch)
+        if ch in ";&|":
+            current = []
+        else:
+            current.append(ch)
+        i += 1
+    return "".join(out)
 
 
 def kinds_in(command: str) -> list[str]:
     """Kinds of reminded commands (push, pr, merge) in a shell command line, in order, no repeats."""
     found = []
-    for segment in SEPARATORS.split(QUOTED.sub("''", command)):
+    for segment in SEPARATORS.split(shell_code(command)):
         segment = ENV_PREFIX.sub("", segment.strip())
         kind = None
         if GIT_PUSH.match(segment):
@@ -87,6 +172,7 @@ def parse_answer(command: str, expected: int | None) -> dict:
     """Check the `# bighead-checklist:` line of a command.
 
     `expected` is the item count (0 means at least one entry; None skips the count check).
+    An entry's text follows a colon or sits in parentheses: `done (tests pass)`, `n/a (dry run)`.
     Returns {"ok", "problem", "entries", "done", "n_a", "user_ok"}; problem is "" or one of
     "missing", "entry" (unknown entry, or n/a / user ok without text), "not done", "count".
     """
@@ -102,7 +188,7 @@ def parse_answer(command: str, expected: int | None) -> dict:
         if not em:
             out["problem"] = "entry"
             return out
-        status, text = em.group(1).lower(), (em.group(2) or "").strip()
+        status, text = em.group(1).lower(), (em.group(2) or em.group(3) or "").strip()
         if status == "not done":
             out["problem"] = "not done"
             return out
