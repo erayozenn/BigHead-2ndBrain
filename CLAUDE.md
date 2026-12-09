@@ -55,7 +55,7 @@ ask-first and shell checks from project sessions; acceptance-tested with a froze
 `exam` defense/interview, procedure checklist hook before push/PR/merge ·
 3d Career and challenge (v0.8.0, in progress): `career` skill (wins log, CV bullets checked by
 `check_career.py`, job-ad match), `challenge` skill (vault-first red team, pre-mortem) and stale
-hubs in `/weekly` (`stale_hubs.py`), then YouTube transcripts ·
+hubs in `/weekly` (`stale_hubs.py`), then YouTube transcripts in `ingest` (`transcript.py`) ·
 4 Custom IDE — deferred
 indefinitely (2026-10-31; Obsidian + terminal is the interface, no plan) · 5 Advanced.
 

@@ -145,13 +145,18 @@ sayıları kanıt değil, işaret olarak al.
   PowerShell'de çalıştırır; orada başarısız olabilir ve Write/Edit çağrıları engellenebilir
 - İsteğe bağlı: pypdf (`pip install pypdf`), 10 sayfadan uzun PDF'ler ve ucuz salt-metin okuma
   için. Kurulu değilse `ingest` 10 sayfaya kadar olan PDF'leri doğrudan okur.
+- İsteğe bağlı: YouTube transcript'leri için [yt-dlp](https://github.com/yt-dlp/yt-dlp) (yalnızca
+  altyazı, ses yok). YouTube indirmeleri bir JavaScript runtime ister; yt-dlp
+  [Deno](https://deno.com) öneriyor. YouTube'daki değişiklikler indirmeyi her an bozabilir.
+  yt-dlp yoksa `ingest` bir `.vtt`/`.srt` dosyası ya da yapıştırılmış transcript alır (YouTube'da
+  "Transkripti göster" paneli).
 
 ## Skill'ler
 
 | Skill | Ne yapar |
 |---|---|
 | `/bighead:init [hedef klasör]` | Şablonlardan bir vault kurar — klasörler, `CLAUDE.md` şeması, hot cache, index, log, ayarlar — boş bir klasörde veya mevcut bir Obsidian vault'unda. Önce deneme çalıştırması yapar; hiçbir dosyanın üzerine yazmaz. |
-| `/bighead:ingest <yol-veya-url> [text\|smart\|full]` | Bir kaynağı `raw/` içine alır, uygun maliyetle okur, seninle tartışır, wiki sayfalarını yazar (değer eşiğini geçmeyen kaynak için tek register satırı), index/log/hot cache'i günceller, link ve alıntıları doğrular. |
+| `/bighead:ingest <yol-veya-url> [text\|smart\|full]` | Bir kaynağı `raw/` içine alır (PDF, web sayfası, metin dosyası ya da YouTube URL'si, `.vtt`/`.srt` dosyası veya yapıştırılmış metinden video transcript'i; yaklaşık 30 sn'lik zaman damgalı paragraflara temizlenir), uygun maliyetle okur, seninle tartışır, wiki sayfalarını yazar (değer eşiğini geçmeyen kaynak için tek register satırı), index/log/hot cache'i günceller, link ve alıntıları doğrular. |
 | `/bighead:query <soru> [quick\|standard\|deep]` | Wiki'den cevap verir — hot cache, index, sonra okuma bütçesi içinde en ilgili sayfalar — her iddiayı kaynaklar, wiki yetmediğinde bunu açıkça söyler. |
 | `/bighead:save [başlık veya kaydedilecek şey]` | Oturumdaki iyi bir cevabı veya karşılaştırmayı sentez sayfası olarak kaydeder (veya mevcut birini genişletir); kaynakları ve belirsizlik işaretlerini korur. Kaydetmesini sen istersen wiki dosyalarına hemen yazar ve nasıl geri alınacağını söyler; başka her şey için önce sorar. |
 | `/bighead:handoff [sonraki oturum için not]` | Oturum sonu devri: hot cache'in "Now" bölümünü yeniden yazar, kelime sınırında tutar, commit edilmemiş işi bildirir, düzeltmelerinden öğrenilen kuralları önerir. |

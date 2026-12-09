@@ -142,13 +142,17 @@ counts as a signal, not proof.
   them in PowerShell, where they can fail and Write/Edit calls can be blocked
 - Optional: pypdf (`pip install pypdf`) for PDFs longer than 10 pages and for cheap text-only
   reads. Without it, `ingest` reads PDFs of up to 10 pages natively.
+- Optional: [yt-dlp](https://github.com/yt-dlp/yt-dlp) for YouTube transcripts (subtitles only, no
+  audio). YouTube downloads need a JavaScript runtime; yt-dlp recommends
+  [Deno](https://deno.com). YouTube changes can break downloads at any time. Without yt-dlp,
+  `ingest` takes a `.vtt`/`.srt` file or a pasted transcript (YouTube's "Show transcript" panel).
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
 | `/bighead:init [target folder]` | Create a vault from the templates — folders, `CLAUDE.md` schema, hot cache, index, log, settings — in an empty folder or an existing Obsidian vault. Dry run first; never overwrites. |
-| `/bighead:ingest <path-or-url> [text\|smart\|full]` | Capture one source into `raw/`, read it at the right cost, discuss it with you, write wiki pages (or one register line, for a source that does not pass the value gate), update index/log/hot cache, verify links and quotes. |
+| `/bighead:ingest <path-or-url> [text\|smart\|full]` | Capture one source into `raw/` (PDF, web page, text file, or a video transcript from a YouTube URL, `.vtt`/`.srt` file or pasted text, cleaned into timestamped paragraphs of about 30 s), read it at the right cost, discuss it with you, write wiki pages (or one register line, for a source that does not pass the value gate), update index/log/hot cache, verify links and quotes. |
 | `/bighead:query <question> [quick\|standard\|deep]` | Answer from the wiki — hot cache, index, then the most relevant pages within a read budget — with every claim cited and an explicit note when the wiki is not enough. |
 | `/bighead:save [title or what to save]` | Save a good answer or comparison from the session as a synthesis page (or extend one), keeping citations and uncertainty markers. When you ask it to save, it writes wiki files at once and tells you how to undo; it asks first for anything else. |
 | `/bighead:handoff [note for the next session]` | End-of-session handoff: rewrite the hot cache's "Now", keep it within its word limit, flag uncommitted work, propose rules learned from your corrections. |

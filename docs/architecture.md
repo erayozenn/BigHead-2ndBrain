@@ -26,6 +26,15 @@ Project and life-management notes live in `projects/` and `areas/`.
 - **Ingest** — one source at a time: classify by type, discuss with the user, pass the
   compile-value gate (a page only if it adds lasting synthesis), update related pages
   (read budget: 5), update index, log and hot cache.
+  Video transcripts (`skills/ingest/scripts/transcript.py`, stdlib; tests: `python -m unittest
+  discover skills/ingest/scripts/tests`): subtitles only, no speech-to-text. `pick` chooses a track
+  from yt-dlp metadata (manual in the spoken language, else automatic `-orig`; another language
+  only on request, marked machine-translated when automatic); the skill runs the optional yt-dlp,
+  the script never fetches. `clean` turns VTT, SRT or pasted text into `[hh:mm:ss]` paragraphs of
+  about 30 s. Rolling automatic captions are merged by word overlap only when recognised (inline
+  timing tags, or most cues start with the previous cue's tail); other captions lose only exact
+  consecutive repeats, so a real repetition survives. A word that by chance equals the end of the
+  previous line in rolling captions is dropped (rare; accepted).
 - **Query** — hot cache → index → pages, within a read budget (Quick 12 KiB / Standard 48 KiB /
   Deep 128 KiB). If the wiki is insufficient, say so, then read raw sources.
 - **Lint** — report first, fix after approval: contradictions, freshness violations, orphans,

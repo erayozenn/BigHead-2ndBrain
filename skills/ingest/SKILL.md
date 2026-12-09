@@ -1,6 +1,6 @@
 ---
 name: ingest
-description: Ingest one source (PDF, web page, or local markdown/text file) into the vault's LLM wiki — capture it into raw/, read it at the right cost, discuss it with the user, then write source/concept pages, update index, log and hot cache, and verify. Use when the user asks to ingest, add, process or "wiki" a paper, article, lecture, URL or file.
+description: Ingest one source (PDF, web page, local markdown/text file, or a video transcript from a YouTube URL, a .vtt/.srt file or pasted text) into the vault's LLM wiki — capture it into raw/, read it at the right cost, discuss it with the user, then write source/concept pages, update index, log and hot cache, and verify. Use when the user asks to ingest, add, process or "wiki" a paper, article, lecture, video, URL or file.
 argument-hint: "<path-or-url> [text|smart|full]"
 allowed-tools:
   - Bash(python ${CLAUDE_SKILL_DIR}/scripts/*)
@@ -34,7 +34,8 @@ into the current repo, its commits, PRs or issues unless the user asks.
 
 **Python.** Scripts live in `${CLAUDE_SKILL_DIR}/scripts/`. Use the first interpreter that works
 (`python3`, `python`, `py -3`) and keep it for the session. `pdf_pages.py` needs `pypdf`
-(optional); `html_to_md.py` and `verify_ingest.py` are standard library only.
+(optional); `html_to_md.py`, `transcript.py` and `verify_ingest.py` are standard library only.
+YouTube capture uses `yt-dlp` if the user has it installed (optional; see "Video transcripts").
 
 ## 1. Load context
 
@@ -65,8 +66,36 @@ contains sensitive data (ID numbers, finance, health, passwords), stop and ask.
      keep the body byte-identical to the downloaded or converted text except LF line endings.
   6. Ask before writing into `raw/web/`. Write text files with Write. Binary files need a shell
      copy, which permission rules may not catch — ask explicitly every time.
+- **Video transcript** (a YouTube URL, a local `.vtt`/`.srt` file, or a transcript the user
+  pastes): see below.
 - Course material and paywalled papers are usually copyrighted: fine in a private vault; say so
   if the vault looks public.
+
+### Video transcripts
+
+Subtitles only: no audio download, no speech-to-text. Work in a new empty scratchpad directory.
+1. **YouTube URL.** Check `yt-dlp --version`. If it is missing, say so and offer the other two
+   inputs (on YouTube: "Show transcript", copy the panel); never install it yourself. Otherwise:
+   - `yt-dlp --skip-download --write-info-json -o "<scratch>/v.%(ext)s" "<url>"`, then
+     `transcript.py pick <scratch>/v.info.json` (add `--lang <code>` only if the user asks for
+     another language than the spoken one). It picks a manual track in the spoken language, else
+     the automatic `-orig` track. On `ok: false`, tell the user the reason and the `available`
+     tracks and let them choose (`--lang`) or paste instead.
+   - `yt-dlp --skip-download --write-subs` (kind `manual`) or `--write-auto-subs` (kind
+     `automatic`) `--sub-langs "<track>" --sub-format vtt -o "<scratch>/v.%(ext)s" "<url>"`.
+   - Show yt-dlp warnings to the user as they are (no JavaScript runtime, impersonation, PO
+     token). YouTube changes can break downloads; then offer the other inputs.
+2. **Local `.vtt`/`.srt`:** use the file as it is (kind `file`). **Pasted:** Write the user's text
+   unchanged to `<scratch>/pasted.txt` (kind `pasted`); ask for the video URL for provenance.
+3. `transcript.py clean <subtitle or pasted file> --out <scratch>/<slug>.md` writes paragraphs of
+   about 30 s, each starting with `[hh:mm:ss]`, with rolling repeats of automatic captions
+   merged. Show its JSON (words, paragraphs, `rolling`, `est_tokens`) and skim the result.
+4. Capture as `raw/web/<slug>.md`, with approval: the clean output as the body, unchanged, and
+   provenance frontmatter `source_url`, `title`, `channel`, `upload_date` (from `pick`'s `meta`;
+   for a file or paste, what the user tells you), `subtitle_lang`, `subtitle_kind` (manual |
+   automatic | file | pasted), `machine_translated: true` only when `pick` says so, `retrieved`,
+   `captured_by: claude`, `format: transcript.py clean (30 s paragraphs)`. `source_type:
+   transcript` in step 3.
 
 ## 3. Classify and plan the read
 
@@ -145,6 +174,10 @@ While extracting:
 - **Missing content** (slide ends in ":" with no follow-up, cut-off figure, lost animation):
   record it under "Open questions". Never fill the gap from general knowledge.
 - **Quotes:** copy them exactly from the source text. Paraphrase without quote marks.
+- **Transcripts:** cite a claim with its paragraph time, e.g. `[[raw/web/<slug>.md]] [00:12:30]`.
+  Automatic captions mishear names, numbers and terms and have no punctuation: say a claim comes
+  from automatic captions, and mark a number or name from them (provisional) unless slides or
+  a second source confirm it. A `machine_translated` transcript is a weak source: say so.
 
 ## 5. Discuss with the user
 

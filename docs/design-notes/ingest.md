@@ -251,3 +251,24 @@ Done, with regression runs on the 4 test PDFs and 2 HTML pages:
 Decided to keep: capture body re-typed via Write (vault rule 8); cost accepted.
 
 Still open: `candidates` misses dividers whose next slide has a different title (Phase 2a note).
+
+## Video transcripts (0.8.0, WP3)
+
+Inputs: a YouTube URL (optional yt-dlp, run by the skill), a local `.vtt`/`.srt`, or pasted text.
+Subtitles only; no Whisper or other speech-to-text. A trial with one public 1-hour lecture
+(2026-11, yt-dlp without a JS runtime) downloaded subtitles and metadata; the automatic VTT
+repeated each line and carried word-timing tags (603 KB → 83 KB after cleaning). One video, one
+day: it can work, not that it keeps working.
+
+- `transcript.py pick`: manual track in the spoken language, else automatic `-orig`, else
+  automatic `<lang>`; `--lang` for another language, `machine_translated` when automatic. A script,
+  not a prompt rule, so the choice is tested (instruction-only rules were followed 0/7 in WP7).
+- `transcript.py clean`: hybrid dedupe. Exact consecutive-duplicate removal misses the partial
+  overlaps of rolling captions; overlap merging on every input would drop real repeats at cue
+  boundaries in manual captions. So overlap merging runs only on rolling input.
+- Paragraphs of about 30 s with `[hh:mm:ss]` (claims cite to ~30 s): end at a sentence end after
+  30 s, or at 45 s; at 30 s when the text has no sentence punctuation.
+- Spoken language by default; a machine translation is a weak source for an English wiki.
+
+Cost: the capture body is re-typed via Write like other captures; a 1-hour lecture is about
+12k words (~20k output tokens).
