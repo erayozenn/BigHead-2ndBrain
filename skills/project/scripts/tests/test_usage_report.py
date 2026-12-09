@@ -251,6 +251,34 @@ class UsageReportTest(unittest.TestCase):
         s = self.report()["match_sessions"]
         self.assertEqual((s["procedure_reminders"], s["reran_after_reminder"], s["checklist_answered"]), (2, 2, 1))
 
+    # --- measurement of 2026-12-10: a rerun the hook let through can still exit non-zero ---
+
+    def test_answer_counts_when_the_command_ran_and_failed(self):
+        # Real use 2026-11-30: the push went out, then `gh pr create` failed on a missing body file.
+        failed = "Exit code 1\nremote: ...\nopen C:/tmp/pr.md: The system cannot find the file specified."
+        self.session("p1", "a", [note(), prompt(),
+                                 tool("Bash", "t1", command="git push && gh pr create --body-file b.md"),
+                                 self.denied_at("t1", self.FULL),
+                                 tool("Bash", "t2", command="git push && gh pr create --body-file b.md" + self.VALID),
+                                 self.denied_at("t2", failed)])
+        s = self.report()["match_sessions"]
+        self.assertEqual((s["procedure_reminders"], s["reran_after_reminder"], s["checklist_answered"]), (1, 1, 1))
+        self.assertEqual(s["answer_n_a"], 1)
+
+    def test_answer_does_not_count_when_the_command_did_not_run(self):
+        # A valid line on a call another hook blocked, or the user declined, never ran.
+        for blocked in ("PreToolUse:Bash hook error: [bighead guard] refused: rm -rf",
+                        "The user doesn't want to proceed with this tool use.",
+                        "Permission for this action has been denied."):
+            with self.subTest(blocked=blocked[:30]):
+                self.session("p1", "a", [note(), prompt(),
+                                         tool("Bash", "t1", command="git push"), self.denied_at("t1", self.FULL),
+                                         tool("Bash", "t2", command="git push" + self.VALID),
+                                         self.denied_at("t2", blocked)])
+                s = self.report()["match_sessions"]
+                self.assertEqual((s["procedure_reminders"], s["reran_after_reminder"], s["checklist_answered"]),
+                                 (1, 0, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

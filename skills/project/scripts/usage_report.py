@@ -15,9 +15,10 @@ For sessions whose note named a hub, after the first note:
   hub_updated          a successful Write/Edit of the hub (the user approved it)
   edited_without_hub_update  edited_project and not hub_updated
   procedure_reminders  shell calls the procedure hook denied with its checklist (WP7)
-  reran_after_reminder reminders followed by a successful shell call of the same kind (push, pr,
-                       merge); the command text may differ
-  checklist_answered   reminders followed by a successful call of the same kind holding a valid
+  reran_after_reminder reminders followed by a shell call of the same kind (push, pr, merge) that
+                       ran: exit 0, or a result starting "Exit code N" (the hook let it through and
+                       the command failed); the command text may differ
+  checklist_answered   reminders followed by such a call of the same kind holding a valid
                        `# bighead-checklist:` line (WP8); answer_n_a / answer_user_ok count its entries
   checklist_refused    reruns the hook refused for a missing or malformed answer line
 
@@ -46,6 +47,9 @@ WRITE_TOOLS = {"Write", "Edit", "NotebookEdit"}
 SHELL_TOOLS = {"Bash", "PowerShell"}
 NOTE_START = "[bighead] "
 PROCEDURE_TAG = "[bighead procedures]"
+# A failed shell call that ran: Bash and PowerShell results start with its exit code (seen
+# 2026-12-10). Hook denials, permission refusals and sandbox blocks never ran.
+RAN_RE = re.compile(r"Exit code \d+\b")
 MATCH_RE = re.compile(r'^This folder belongs to the project "([^"]+)"\. Hub: (.+)$', re.MULTILINE)
 VAULT_RE = re.compile(r"^\[bighead\] Your vault \(second brain\) is at (.+?)\.$", re.MULTILINE)
 
@@ -109,6 +113,7 @@ def scan(path: Path, since: str | None = None) -> tuple[dict | None, int]:
     s = None
     calls: dict[str, tuple[str, dict]] = {}
     ok: set[str] = set()
+    ran: set[str] = set()  # ok, plus shell calls that ran and exited non-zero
     reminded: set[str] = set()
     refused: set[str] = set()
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -146,6 +151,9 @@ def scan(path: Path, since: str | None = None) -> tuple[dict | None, int]:
                 elif c.get("type") == "tool_result":
                     if not c.get("is_error"):
                         ok.add(c.get("tool_use_id", ""))
+                        ran.add(c.get("tool_use_id", ""))
+                    elif RAN_RE.match(result_text(c)):
+                        ran.add(c.get("tool_use_id", ""))
                     elif PROCEDURE_TAG in result_text(c):
                         if since and str(rec.get("timestamp", ""))[:10] < since:
                             continue
@@ -176,7 +184,8 @@ def scan(path: Path, since: str | None = None) -> tuple[dict | None, int]:
         cmd = calls[t][1].get("command")
         return set(pp.kinds_in(cmd)) if calls[t][0] in SHELL_TOOLS and isinstance(cmd, str) else set()
 
-    # A rerun is a later successful shell call with a reminded kind; Claude often edits the
+    # A rerun is a later shell call with a reminded kind that ran (2026-12-10: one passed the hook,
+    # then failed on a file the denied call would have written); Claude often edits the
     # command text in between (2026-11-10 finding), so exact text is not required. An answer
     # is such a call holding a valid line: a valid line on another kind's command answers that
     # kind's reminder, not this one (2026-11-13 finding).
@@ -185,7 +194,7 @@ def scan(path: Path, since: str | None = None) -> tuple[dict | None, int]:
         if tid not in calls:
             continue
         want = kinds(tid)
-        later = [t for t in order[order.index(tid) + 1:] if t in ok and want & kinds(t)]
+        later = [t for t in order[order.index(tid) + 1:] if t in ran and want & kinds(t)]
         answer = None
         for t in later:
             a = pp.parse_answer(calls[t][1]["command"], None)

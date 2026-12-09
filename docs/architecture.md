@@ -95,7 +95,9 @@ can use the same memory:
   heredoc and one in the answer line hid `git push` and two real pushes ran unchecked.
   `usage_report.py` counts reminders, reruns by kind, answers of the same kind, refused reruns
   and `n/a` / `user ok` entries; `--since` starts the count at a date, and a denied call that a
-  resumed session's transcript repeats counts once.
+  resumed session's transcript repeats counts once. A rerun or answer counts when the command
+  ran, also when it then exited non-zero (`Exit code N`); a call another hook, a permission
+  rule or the sandbox stopped never ran and does not count.
 - The project, save, handoff, playbook, query, ingest, research-deep, exam, career and challenge skills fall back to
   `vault_path` when the current folder is not a vault. The other skills stay vault-only.
 - Matching is code, not an instruction, because a wrong hub would be passed on with confidence.
