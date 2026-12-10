@@ -189,6 +189,17 @@ class CleanTest(Base):
         self.assertTrue(info["rolling"])
         self.assertEqual(paras, ["[00:00:00] one two three four five six six is a number"])
 
+    def test_untagged_rolling_merges_a_one_word_line(self):
+        # Live check 2026-12-10: YouTube automatic captions with the timing tags removed. A line
+        # of one new word carries no tag and returns as a whole cue; it must appear once.
+        text = vtt([(0, 2, "so let's start by\ntalking"), (2, 2.01, "so let's start by talking"),
+                    (2.01, 3, "so let's start by talking\nabout"), (3, 3.01, "about"),
+                    (3.01, 5, "about\nknowledge and facts"), (5, 5.01, "knowledge and facts"),
+                    (5.01, 7, "knowledge and facts\nfor today")])
+        info, paras = self.clean("one-word.vtt", text)
+        self.assertTrue(info["rolling"])
+        self.assertEqual(paras, ["[00:00:00] so let's start by talking about knowledge and facts for today"])
+
     def test_missing_input_or_output_folder_is_a_clean_error(self):
         src = self.write("ok.vtt", vtt([(0, 1, "Hello.")]))
         for args in (["clean", os.path.join(self.dir, "missing.vtt"), "--out", os.path.join(self.dir, "o.md")],

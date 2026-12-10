@@ -10,7 +10,8 @@ markdown paragraphs of about 30 seconds, each starting with its time `[hh:mm:ss]
 settings, NOTE/STYLE/REGION blocks and HTML entities are dropped. Rolling captions (YouTube
 automatic subtitles repeat the previous line in every cue) are merged by word overlap; they are
 recognised by inline timing tags or by more than half of the cues starting with the previous
-cue's tail of two or more words, and then only overlaps of two or more words are merged. Other
+cue's tail of two or more words, and then only overlaps of two or more words, or of a whole
+cue, are merged. Other
 captions lose only a cue that repeats the one before it, so a real "No. No, I said no." stays.
 A paragraph ends at a sentence end once it spans 30 s, or anyway at 45 s; when the text has no
 sentence punctuation (automatic captions) it ends at 30 s. Pasted text with `m:ss` / `h:mm:ss`
@@ -143,14 +144,19 @@ def looks_rolling(cues: list[tuple[float, str]]) -> bool:
 def units_from_cues(cues: list[tuple[float, str]], rolling: bool,
                     min_overlap: int = 1) -> list[tuple[float, list[str]]]:
     """min_overlap: shortest overlap merged in rolling captions. 1 when inline timing tags prove
-    rolling; 2 when it is only guessed from overlap, so "park." / "Park is green" keeps both."""
+    rolling; 2 when it is only guessed from overlap, so "park." / "Park is green" keeps both.
+    An overlap that is a whole cue (this one or the one before) always merges: YouTube repeats a
+    one-word line as its own cue (live check 2026-12-10: untagged, 69 words came out doubled)."""
     units: list[tuple[float, list[str]]] = []
     if rolling:
         emitted: list[str] = []
+        prev_words: list[str] = []
         for start, t in cues:
             words = t.split()
             k = overlap(emitted, words)
-            new = words[k if k >= min_overlap else 0:]
+            whole = k > 0 and k == min(len(prev_words), len(words))
+            new = words[k if k >= min_overlap or whole else 0:]
+            prev_words = words
             if new:
                 units.append((start, new))
                 emitted.extend(new)

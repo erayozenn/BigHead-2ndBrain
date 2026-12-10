@@ -270,6 +270,9 @@ day: it can work, not that it keeps working.
   overlapping by two or more words, and only such overlaps merge. A natural repeat
   ("…the park." / "Park is green. We sit." / "We sit and talk.") made the old rule (half, any
   overlap) drop "Park" and "We sit" (2026-12-10). Tagged captions still merge any overlap.
+  Live check the same day (MIT OCW lecture, automatic captions with tags removed): YouTube
+  repeats a one-word line as its own cue, so the two-word rule doubled 69 words. An overlap that
+  is a whole cue now merges too: 0 extra and 0 missing words against the tagged output.
 - Paragraphs of about 30 s with `[hh:mm:ss]` (claims cite to ~30 s): end at a sentence end after
   30 s, or at 45 s; at 30 s when the text has no sentence punctuation.
 - Spoken language by default; a machine translation is a weak source for an English wiki.

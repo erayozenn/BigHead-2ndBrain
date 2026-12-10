@@ -33,7 +33,8 @@ Project and life-management notes live in `projects/` and `areas/`.
   the script never fetches. `clean` turns VTT, SRT or pasted text into `[hh:mm:ss]` paragraphs of
   about 30 s. Rolling automatic captions are merged by word overlap only when recognised (inline
   timing tags, or more than half of the cues start with the previous cue's tail of two or more
-  words, and then only overlaps of two or more words merge); other captions lose only exact
+  words, and then only overlaps of two or more words, or of a whole cue, merge); other captions
+  lose only exact
   consecutive repeats, so a real repetition survives. A word that by chance equals the end of the
   previous line in rolling captions is dropped (rare; accepted).
 - **Query** — hot cache → index → pages, within a read budget (Quick 12 KiB / Standard 48 KiB /
