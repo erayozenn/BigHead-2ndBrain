@@ -177,7 +177,7 @@ class CvTest(Base):
         self.assertEqual(data["bullets"], 2)
 
     def test_numbers_inside_words_and_versions_ignored(self):
-        cv = self.write("cv.md", "- Built a CENG463 helper in Python3 for v2.1 and cut run time to 12 s [W1]\n")
+        cv = self.write("cv.md", "- Built an ABC123 helper in Python3 for v2.1 and cut run time to 12 s [W1]\n")
         data = self.check("--wins", self.wins, "--cv", cv, expect_code=0)
         self.assertEqual(data["errors"], [])
 
