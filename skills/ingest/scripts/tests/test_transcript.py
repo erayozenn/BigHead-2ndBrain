@@ -169,6 +169,26 @@ class CleanTest(Base):
         self.assertFalse(info["rolling"])
         self.assertEqual(paras, ["[00:00:00] No. No, I said no. I said it twice."])
 
+    def test_natural_repeats_without_tags_are_not_rolling(self):
+        # 2026-12-10: one of two pairs overlapping is no majority, and a one-word overlap
+        # ("park." / "Park") is never merged in untagged captions; no word may be lost.
+        srt = ("1\n00:00:00,000 --> 00:00:02,000\nWe walk to the park.\n\n"
+               "2\n00:00:02,000 --> 00:00:04,000\nPark is green. We sit.\n\n"
+               "3\n00:00:04,000 --> 00:00:06,000\nWe sit and talk.\n")
+        info, paras = self.clean("nat.srt", srt)
+        self.assertFalse(info["rolling"])
+        self.assertEqual(paras, ["[00:00:00] We walk to the park. Park is green. We sit. We sit and talk."])
+
+    def test_untagged_rolling_keeps_a_one_word_overlap(self):
+        # Rolling found by overlap alone: only overlaps of two or more words are merged.
+        srt = ("1\n00:00:00,000 --> 00:00:02,000\none two three\n\n"
+               "2\n00:00:02,000 --> 00:00:04,000\ntwo three four five\n\n"
+               "3\n00:00:04,000 --> 00:00:06,000\nfour five six\n\n"
+               "4\n00:00:06,000 --> 00:00:08,000\nsix is a number\n")
+        info, paras = self.clean("one.srt", srt)
+        self.assertTrue(info["rolling"])
+        self.assertEqual(paras, ["[00:00:00] one two three four five six six is a number"])
+
     def test_missing_input_or_output_folder_is_a_clean_error(self):
         src = self.write("ok.vtt", vtt([(0, 1, "Hello.")]))
         for args in (["clean", os.path.join(self.dir, "missing.vtt"), "--out", os.path.join(self.dir, "o.md")],

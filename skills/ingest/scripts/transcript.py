@@ -9,7 +9,8 @@ clean reads WebVTT, SRT or a pasted transcript (UTF-8, BOM and CRLF accepted) an
 markdown paragraphs of about 30 seconds, each starting with its time `[hh:mm:ss]`. Markup, cue
 settings, NOTE/STYLE/REGION blocks and HTML entities are dropped. Rolling captions (YouTube
 automatic subtitles repeat the previous line in every cue) are merged by word overlap; they are
-recognised by inline timing tags or by most cues starting with the previous cue's tail. Other
+recognised by inline timing tags or by more than half of the cues starting with the previous
+cue's tail of two or more words, and then only overlaps of two or more words are merged. Other
 captions lose only a cue that repeats the one before it, so a real "No. No, I said no." stays.
 A paragraph ends at a sentence end once it spans 30 s, or anyway at 45 s; when the text has no
 sentence punctuation (automatic captions) it ends at 30 s. Pasted text with `m:ss` / `h:mm:ss`
@@ -124,7 +125,9 @@ def overlap(prev: list[str], cur: list[str]) -> int:
 
 
 def looks_rolling(cues: list[tuple[float, str]]) -> bool:
-    """Most neighbouring cues (exact repeats left out) start with the previous cue's tail."""
+    """More than half of neighbouring cues (exact repeats left out) start with the previous
+    cue's tail of two or more words. A strict majority: one natural repeat in two pairs
+    ("We sit." / "We sit and talk.") is no evidence (2026-12-10)."""
     hits = total = 0
     for (_, a), (_, b) in zip(cues, cues[1:]):
         wa, wb = a.split(), b.split()
@@ -134,16 +137,20 @@ def looks_rolling(cues: list[tuple[float, str]]) -> bool:
         k = overlap(wa, wb)
         if k >= 2 and k < len(wb):
             hits += 1
-    return total > 0 and hits * 2 >= total
+    return hits * 2 > total
 
 
-def units_from_cues(cues: list[tuple[float, str]], rolling: bool) -> list[tuple[float, list[str]]]:
+def units_from_cues(cues: list[tuple[float, str]], rolling: bool,
+                    min_overlap: int = 1) -> list[tuple[float, list[str]]]:
+    """min_overlap: shortest overlap merged in rolling captions. 1 when inline timing tags prove
+    rolling; 2 when it is only guessed from overlap, so "park." / "Park is green" keeps both."""
     units: list[tuple[float, list[str]]] = []
     if rolling:
         emitted: list[str] = []
         for start, t in cues:
             words = t.split()
-            new = words[overlap(emitted, words):]
+            k = overlap(emitted, words)
+            new = words[k if k >= min_overlap else 0:]
             if new:
                 units.append((start, new))
                 emitted.extend(new)
@@ -221,7 +228,7 @@ def clean(src: Path, out: Path) -> dict:
         fmt = "vtt" if first.startswith("WEBVTT") else "srt"
         cues, tagged = parse_cues(text)
         rolling = tagged or looks_rolling(cues)
-        paras = paragraphs(units_from_cues(cues, rolling))
+        paras = paragraphs(units_from_cues(cues, rolling, 1 if tagged else 2))
         n_cues, timed = len(cues), True
     else:
         fmt = "pasted"

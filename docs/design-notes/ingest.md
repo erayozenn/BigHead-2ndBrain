@@ -266,6 +266,10 @@ day: it can work, not that it keeps working.
 - `transcript.py clean`: hybrid dedupe. Exact consecutive-duplicate removal misses the partial
   overlaps of rolling captions; overlap merging on every input would drop real repeats at cue
   boundaries in manual captions. So overlap merging runs only on rolling input.
+  Without timing tags rolling is a guess, so it is held to more: a strict majority of cue pairs
+  overlapping by two or more words, and only such overlaps merge. A natural repeat
+  ("…the park." / "Park is green. We sit." / "We sit and talk.") made the old rule (half, any
+  overlap) drop "Park" and "We sit" (2026-12-10). Tagged captions still merge any overlap.
 - Paragraphs of about 30 s with `[hh:mm:ss]` (claims cite to ~30 s): end at a sentence end after
   30 s, or at 45 s; at 30 s when the text has no sentence punctuation.
 - Spoken language by default; a machine translation is a weak source for an English wiki.
