@@ -96,11 +96,13 @@ Translate the `aliases` to the vault's chat language (the Turkish ones above are
 1. If `areas/career/wins.md` exists, run the checker on it with `--vault`; its `last_date` is the
    start date unless `since` is given. With no page and no `since`, ask the user for a start date.
    Report existing errors before adding rows.
-2. Collect candidates dated after the start date, reading within 48 KiB (check sizes with
-   `wc -c`): `log.md` lines, then the hubs and status pages those lines link
-   (`projects/<name>/…`: Current state, Milestones, Decisions, step lists), then `areas/` write-ups
-   and `wiki/syntheses/` pages they link. Prefer a measured result (tests, accuracy, time, size,
-   counts, a release, a merged PR) over activity.
+2. Collect candidates dated after the start date, reading within 48 KiB, or 128 KiB on a first
+   run (no wins page yet: the whole history is in scope) (check sizes with `wc -c`): `log.md`
+   lines, then the hubs and status pages those lines link (`projects/<name>/…`: Current state,
+   Milestones, Decisions, step lists), newest first, then `areas/` write-ups and
+   `wiki/syntheses/` pages they link. Prefer a measured result (tests, accuracy, time, size,
+   counts, a release, a merged PR) over activity. Pages left unread for the budget go in step 5's
+   skipped list by name, so the user can ask for them in a second pass.
 3. For each candidate, Grep its evidence page for the exact number. Not found on that page → drop
    it or ask the user; never link `log.md` as the only evidence when a page says it.
 4. Skip duplicates of existing rows (same project and number), plans, guesses and results the pages

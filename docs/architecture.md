@@ -142,7 +142,10 @@ can use the same memory:
 2. Permission rules in the vault's `.claude/settings.json` (deny `.obsidian/` and secrets,
    ask before any write to `raw/`, `projects/`, `playbooks/` or `areas/`, deny shell move/rename/delete). Treated as a safety net, not a wall.
    They load only in sessions opened inside the vault; `additionalDirectories` grants file access
-   without loading that folder's settings.
+   without loading that folder's settings. Each path rule is written twice: `/raw/**` is anchored
+   at the vault root, `./raw/**` at the current folder, which follows a `cd` into `wiki/`.
+   Headless check 2026-12-10 (`claude -p`, acceptEdits): a write to `areas/` was denied from the
+   vault root and after `cd wiki`.
 3. Hooks: `hooks/guard.py`, a PreToolUse guard on Write/Edit/NotebookEdit — denies changes to
    existing raw files, new raw files outside `raw/web/`, edits to `author: me` notes and anything
    under `.obsidian/`. For a session opened outside the vault it stands in for layer 2: every vault

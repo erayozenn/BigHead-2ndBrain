@@ -1,6 +1,13 @@
 {
   "permissions": {
     "deny": [
+      "Read(/.obsidian/**)",
+      "Edit(/.obsidian/**)",
+      "Read(/**/.env*)",
+      "Edit(/**/.env*)",
+      "Read(/**/*.pem)",
+      "Read(/**/*.key)",
+      "Read(/**/*secret*)",
       "Read(./.obsidian/**)",
       "Edit(./.obsidian/**)",
       "Read(./**/.env*)",
@@ -17,6 +24,10 @@
       "PowerShell(Remove-Item:*)"
     ],
     "ask": [
+      "Edit(/raw/**)",
+      "Edit(/projects/**)",
+      "Edit(/playbooks/**)",
+      "Edit(/areas/**)",
       "Edit(./raw/**)",
       "Edit(./projects/**)",
       "Edit(./playbooks/**)",
