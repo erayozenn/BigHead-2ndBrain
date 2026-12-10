@@ -2,7 +2,7 @@
 
 ![BigHead 2ndBrain — kaynakların girer, bağlantılı ve kaynaklı bir wiki çıkar](docs/images/hero.svg)
 
-> **Durum: v0.7 — deneysel.** Skill'ler ve vault şeması 0.x sürümleri arasında hâlâ
+> **Durum: v0.8 — deneysel.** Skill'ler ve vault şeması 0.x sürümleri arasında hâlâ
 > değişebilir. Güncellemeler mevcut bir vault'u asla yeniden yazmaz; vault'unun `CLAUDE.md`
 > dosyasının ilk satırı hangi şablondan kurulduğunu gösterir. Şimdiye kadar Windows'ta test
 > edildi; macOS ve Linux geri bildirimleri memnuniyetle karşılanır.
@@ -65,6 +65,12 @@ claude plugin update bighead@bighead
 Sonra yeni bir oturum başlat (veya `/reload-plugins` çalıştır). Otomatik güncelleme için `/plugin`
 panelini aç, **Marketplaces** sekmesinde `bighead`'i seç ve **Enable auto-update**'i seç. Vault'un
 değişmez.
+
+0.8.0'dan itibaren vault'un `.claude/settings.json` dosyası her yol kuralını iki kez listeler:
+`/raw/**` (vault köküne bağlı) ve `./raw/**` (o anki klasör). Böylece Claude `cd wiki` çalıştırsa
+da kurallar geçerli kalır. 0.8.0'dan önce kurulmuş bir vault eski dosyasını korur: `/` ile başlayan
+satırları `templates/vault/claude-settings.json.tmpl` dosyasından `deny` ve `ask` listelerine elle
+kopyala.
 
 ## Başka proje klasörlerinden kullanım
 

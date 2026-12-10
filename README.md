@@ -2,7 +2,7 @@
 
 ![BigHead 2ndBrain — your sources in, a linked, cited wiki out](docs/images/hero.svg)
 
-> **Status: v0.7 — experimental.** Skills and the vault schema may still change between 0.x
+> **Status: v0.8 — experimental.** Skills and the vault schema may still change between 0.x
 > versions. Updates never rewrite an existing vault; the first line of your vault's `CLAUDE.md`
 > shows which template it was made from. Tested on Windows so far; macOS and Linux reports are
 > welcome.
@@ -63,6 +63,11 @@ claude plugin update bighead@bighead
 
 Then start a new session (or run `/reload-plugins`). To update automatically, open `/plugin`, go to
 **Marketplaces**, select `bighead` and choose **Enable auto-update**. Your vault is not changed.
+
+From 0.8.0 the vault's `.claude/settings.json` lists each path rule twice, as `/raw/**` (anchored
+at the vault root) and `./raw/**` (the current folder), so the rules still hold after Claude runs
+`cd wiki`. A vault made before 0.8.0 keeps its old file: copy the `/` lines from
+`templates/vault/claude-settings.json.tmpl` into its `deny` and `ask` lists by hand.
 
 ## Using it from other project folders
 
