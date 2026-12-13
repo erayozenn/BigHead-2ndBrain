@@ -17,7 +17,8 @@ Checklist per kind (lib/project_pages.checklist): PR -> "Before a PR"; push -> "
 else "Before a PR"; merge -> "Before a merge", else "Before a release"; none -> no reminder.
 
 Silent (no output, exit 0) when: the tool is not a shell, the command has none of these
-commands, the session folder is inside a vault, `vault_path` is unset or not a vault, zero or
+commands, the session folder is inside a vault, every reminded command runs inside a vault
+(`git -C <vault>`, an earlier `cd <vault>`; WP8 finding 3), `vault_path` is unset or not a vault, zero or
 several hubs match, there is no checklist for the kind, the event has no session id, the state
 folder cannot be written, or anything else goes wrong. It never blocks on its own errors.
 
@@ -85,8 +86,12 @@ def example(n: int) -> str:
 
 
 ANSWER_RULE = ("Each `<answer>` is `done`, `n/a: <why>` or `user ok: <what the user allowed>`, "
-               "in list order, separated by `;` (no `;` inside an entry). A short note may follow "
-               "in parentheses: `1 done (tests pass)`.")
+               "in list order, separated by `;`. A short note may follow in parentheses, "
+               "`1 done (tests pass)`; a `;` inside an entry only in that note.")
+# WP8 finding 2 (2026-12-10): a denied compound command runs no part of itself, so a heredoc file
+# a later part needed was never written and the rerun failed on it.
+NOTHING_RAN = ("No part of this command ran: no earlier step of a chain, no heredoc file written. "
+               "Rerun the whole command, not only the blocked part.")
 
 
 def needed(lists: list[tuple[str, str]]) -> int:
@@ -104,7 +109,7 @@ def refusal(problem: str, got: int, need: int, overview: str) -> str:
         "entry": "an entry is not `done`, `n/a: <why>` or `user ok: <what the user allowed>` "
                  "(n/a and user ok need text after the colon).",
     }[problem]
-    return (f"{TAG} Rerun refused: {why} Run the same command again with one added line holding "
+    return (f"{TAG} Rerun refused: {why} {NOTHING_RAN} Run the same command again with one added line holding "
             f"{entries(need)}: `{example(need)}`. {ANSWER_RULE} "
             f'The checklist is in {overview} ("## Procedures").')
 
@@ -136,12 +141,20 @@ def build(event: dict, env: dict) -> str | None:
     session = event.get("session_id")
     if not isinstance(command, str) or not isinstance(session, str) or not session:
         return None
-    kinds = pp.kinds_in(command)
-    if not kinds:
+    if not pp.kinds_in(command):
         return None
     # The session's folder: CLAUDE_PROJECT_DIR, because the event cwd follows the shell's `cd`.
     folder = env.get("CLAUDE_PROJECT_DIR", "").strip() or event.get("cwd") or os.getcwd()
     if vl.find_vaults(folder):
+        return None
+    # WP8 finding 3 (2026-12-10): a vault push from a project session got the project's checklist.
+    # A kind is skipped only when each of its commands runs inside a vault (`git -C`, an earlier
+    # `cd`); an unknown folder (`$VAR`) counts as the project, so it is still reminded.
+    kinds = []
+    for kind, target in pp.kind_targets(command, folder):
+        if kind not in kinds and not (target and vl.find_vaults(target)):
+            kinds.append(kind)
+    if not kinds:
         return None
     vault = vl.configured_vault(env)
     if not vault:
@@ -196,7 +209,7 @@ def build(event: dict, env: dict) -> str | None:
     # Claude reran before answering every item and went past a "not done" item.
     parts = [f'{TAG} Stopped once: before {commands} in project "{name}", go through the '
              f'checklist below from {shown} ("## Procedures").',
-             "Do not run the command again yet. Steps, in order:",
+             f"{NOTHING_RAN} Do not run the command again yet. Steps, in order:",
              "1. Check each item below.",
              "2. If an item is not done: fix it, or stop, ask the user and wait for their answer.",
              f"3. Run the same command again with one added line holding {entries(need)}, one per "

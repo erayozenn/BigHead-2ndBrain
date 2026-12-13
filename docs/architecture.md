@@ -100,7 +100,14 @@ can use the same memory:
   as answered), pruned after 7 days. Silent on its own errors; it checks the form of the answer,
   not its truth, and a command written another way is not seen. An entry may carry a note in
   parentheses (`1 done (tests pass)`): in real use Claude wrote its evidence there and was
-  refused. Commands are found by `lib/project_pages.shell_code`, one pass in shell order that
+  refused. After 0.8.0 (WP8 findings 2–4, measured 2026-12-10) a `;` inside balanced parentheses
+  belongs to the note (2 of 8 real answers were refused for one; unbalanced parentheses split at
+  every `;`); both deny texts say that no part of the command ran (a rerun had failed on a
+  heredoc file the denied call never wrote); and a kind is skipped when every command of it runs
+  inside a vault, by `lib/project_pages.kind_targets`, which follows `cd` / `Set-Location` /
+  `pushd` and `git -C` from the session folder (a vault push from a thesis session had got the
+  thesis checklist). An unknown folder (`$VAR`, `$(...)`, `cd -`) counts as the project, so it
+  is still reminded. Commands are found by `lib/project_pages.shell_code`, one pass in shell order that
   empties quoted text and drops comments and heredoc bodies (kept when the heredoc feeds a
   shell); before 2026-11-16 quotes were paired over the whole text, so an apostrophe in a commit
   heredoc and one in the answer line hid `git push` and two real pushes ran unchecked.

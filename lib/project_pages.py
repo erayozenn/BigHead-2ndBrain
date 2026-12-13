@@ -11,6 +11,7 @@ Standard library only; Python 3.10+.
 
 from __future__ import annotations
 
+import os
 import re
 from datetime import date
 
@@ -85,8 +86,11 @@ def _piped_to_shell(rest_of_line: str) -> bool:
     return any(_feeds_shell(part) for part in rest_of_line.split("|")[1:])
 
 
-def shell_code(command: str) -> str:
+def shell_code(command: str, quoted: list[str] | None = None) -> str:
     """The command with quoted text emptied and comments and heredoc bodies removed.
+
+    With a `quoted` list, each quoted span becomes `'<n>'` instead of `''` and its text (quotes
+    removed) is appended to the list as item n, so a caller can read a quoted path back.
 
     One pass in shell order, so an apostrophe in a comment or a heredoc body cannot pair with a
     later one and hide the commands between them (real use 2026-11-12/13). A `#` starts a comment
@@ -97,6 +101,12 @@ def shell_code(command: str) -> str:
     may end in a backslash, and reading one command too many only reminds once more.
     A text heuristic for Bash and PowerShell, not a parser.
     """
+    def blank(text: str) -> str:
+        if quoted is None:
+            return "''"
+        quoted.append(text)
+        return f"'{len(quoted) - 1}'"
+
     out: list[str] = []
     current: list[str] = []   # the simple command being read, for _feeds_shell
     pending: list[tuple[str, int]] = []   # (terminator, end of operator) of heredocs on this line
@@ -128,22 +138,25 @@ def shell_code(command: str) -> str:
             m = HERE_STRING.match(command, i)
             close = command.find("\n" + m.group(1) + "@", m.end() - 1) if m else -1
             if close != -1:
-                out.append("''")
-                current.append("''")
+                token = blank(command[m.end():close])
+                out.append(token)
+                current.append(token)
                 i = close + 3
                 continue
         elif ch == "'":
             end = command.find("'", i + 1)
             if end != -1:
-                out.append("''")
-                current.append("''")
+                token = blank(command[i + 1:end])
+                out.append(token)
+                current.append(token)
                 i = end + 1
                 continue
         elif ch == '"':
             m = DOUBLE_QUOTED.match(command, i)
             if m:
-                out.append("''")
-                current.append("''")
+                token = blank(m.group(0)[1:-1])
+                out.append(token)
+                current.append(token)
                 i = m.end()
                 continue
         elif ch == "#" and (i == 0 or command[i - 1] in " \t\n;&|("):
@@ -170,19 +183,77 @@ def shell_code(command: str) -> str:
     return "".join(out)
 
 
-def kinds_in(command: str) -> list[str]:
-    """Kinds of reminded commands (push, pr, merge) in a shell command line, in order, no repeats."""
+CD_WORDS = ("cd", "chdir", "pushd", "set-location", "sl", "push-location")
+PLACEHOLDER = re.compile(r"'(\d+)'")
+
+
+def _literal(word: str, quoted: list[str]) -> str | None:
+    """A word with its quoted parts put back, or None when the shell would expand it."""
+    try:
+        text = PLACEHOLDER.sub(lambda m: quoted[int(m.group(1))], word)
+    except IndexError:  # not one of ours: unknown, so the caller still reminds
+        return None
+    return None if any(c in text for c in "$`") else text
+
+
+def _change_folder(cwd: str | None, path: str | None) -> str | None:
+    if cwd is None or path is None or path == "-":
+        return None
+    from vault_locate import from_msys
+    path = from_msys(os.path.expanduser(path))
+    if re.fullmatch(r"[A-Za-z]:", path):  # Git Bash `/c` is the drive root, not drive-relative `c:`
+        path += os.sep
+    return os.path.normpath(os.path.join(cwd, path))
+
+
+def _cd_target(words: list[str], quoted: list[str]) -> str | None:
+    """The folder a cd / Set-Location / pushd word list names; `~` when it names none."""
+    args = [w for w in words[1:] if not (w.startswith("-") and w != "-")]
+    return _literal(args[0], quoted) if args else "~"
+
+
+def kind_targets(command: str, base: str | None) -> list[tuple[str, str | None]]:
+    """(kind, folder) for each reminded command (push, pr, merge) in a shell command line, in order.
+
+    The folder starts at `base` and follows `cd`, `Set-Location` (`sl`), `pushd` and `chdir`
+    earlier in the command and `git -C` in the command itself. It is None when the shell would
+    expand the path (`$VAR`, `$(...)`, backticks), for `cd -`, or when base is None. A text
+    heuristic like `shell_code`: a subshell's `cd` is not undone at its closing parenthesis.
+    """
+    quoted: list[str] = []
+    code = shell_code(command, quoted)
+    cwd = base
     found = []
-    for segment in SEPARATORS.split(shell_code(command)):
-        segment = ENV_PREFIX.sub("", segment.strip())
-        kind = None
+    for segment in SEPARATORS.split(code):
+        segment = ENV_PREFIX.sub("", segment.strip().lstrip("(").rstrip(")").strip())
+        words = segment.split()
+        if not words:
+            continue
+        if words[0].lower() in CD_WORDS:
+            cwd = _change_folder(cwd, _cd_target(words, quoted))
+            continue
+        kind, here = None, cwd
         if GIT_PUSH.match(segment):
             kind = "push"
+            for flag, value in zip(words[1:], words[2:]):
+                if value == "push":
+                    break
+                if flag == "-C":
+                    here = _change_folder(here, _literal(value, quoted))
         else:
             m = GH_PR.match(segment)
             if m:
                 kind = "pr" if m.group(1) == "create" else "merge"
-        if kind and kind not in found:
+        if kind:
+            found.append((kind, here))
+    return found
+
+
+def kinds_in(command: str) -> list[str]:
+    """Kinds of reminded commands (push, pr, merge) in a shell command line, in order, no repeats."""
+    found = []
+    for kind, _ in kind_targets(command, None):
+        if kind not in found:
             found.append(kind)
     return found
 
@@ -192,11 +263,33 @@ def count_items(body: str) -> int:
     return sum(1 for line in _prose_lines(body) if ITEM_RE.match(line))
 
 
+def _split_entries(line: str) -> list[str]:
+    """Split an answer line at `;`, except inside parentheses (WP8 finding 4: 2 of 8 real answers
+    put a `;` in a note). With unbalanced parentheses, split at every `;`, so an unclosed `(`
+    cannot swallow the entries after it."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(line):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                return line.split(";")
+        elif ch == ";" and depth == 0:
+            parts.append(line[start:i])
+            start = i + 1
+    if depth != 0:
+        return line.split(";")
+    parts.append(line[start:])
+    return parts
+
+
 def parse_answer(command: str, expected: int | None) -> dict:
     """Check the `# bighead-checklist:` line of a command.
 
     `expected` is the item count (0 means at least one entry; None skips the count check).
     An entry's text follows a colon or sits in parentheses: `done (tests pass)`, `n/a (dry run)`.
+    Entries are separated by `;`; a `;` inside balanced parentheses belongs to the note.
     Returns {"ok", "problem", "entries", "done", "n_a", "user_ok"}; problem is "" or one of
     "missing", "entry" (unknown entry, or n/a / user ok without text), "not done", "count".
     """
@@ -205,7 +298,7 @@ def parse_answer(command: str, expected: int | None) -> dict:
     if not m:
         out["problem"] = "missing"
         return out
-    entries = [e.strip() for e in m.group(1).split(";") if e.strip()]
+    entries = [e.strip() for e in _split_entries(m.group(1)) if e.strip()]
     out["entries"] = len(entries)
     for entry in entries:
         em = ENTRY_RE.match(entry)

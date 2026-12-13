@@ -283,6 +283,94 @@ class ParseAnswerTest(unittest.TestCase):
         self.assertTrue(self.check("git push # bighead-checklist: done", 0)["ok"])
         self.assertEqual(self.check("git push # bighead-checklist:", 0)["problem"], "count")
 
+    # WP8 finding 4 (real use 2026-11-17..12-10): 2 of 8 answers were refused once for a `;`
+    # inside a parenthesised note.
+    def test_semicolon_inside_parentheses_stays_in_the_note(self):
+        a = self.check("git push # bighead-checklist: 1 done (tests pass; lint ok); "
+                       "2 n/a (no PR; dry run)", 2)
+        self.assertTrue(a["ok"], a)
+        self.assertEqual((a["entries"], a["done"], a["n_a"]), (2, 1, 1))
+
+    def test_semicolon_outside_parentheses_still_separates(self):
+        a = self.check("git push # bighead-checklist: 1 done; 2 n/a: a; b", 2)
+        self.assertFalse(a["ok"])
+        self.assertEqual(a["entries"], 3)
+
+    def test_unclosed_parenthesis_does_not_swallow_later_entries(self):
+        a = self.check("git push # bighead-checklist: 1 done (open; 2 done", 2)
+        self.assertFalse(a["ok"])
+        self.assertEqual(a["problem"], "entry")
+
+
+class KindTargetsTest(unittest.TestCase):
+    """WP8 finding 3: the folder each push or PR runs in, so a vault push is not reminded."""
+
+    BASE = os.path.abspath("/work/proj")
+
+    def targets(self, command):
+        return pp.kind_targets(command, self.BASE)
+
+    def p(self, path):
+        return os.path.normpath(os.path.join(self.BASE, path))
+
+    def test_plain_command_runs_in_the_base_folder(self):
+        self.assertEqual(self.targets("git push"), [("push", self.BASE)])
+        self.assertEqual(self.targets("gh pr create --fill"), [("pr", self.BASE)])
+
+    def test_git_dash_c(self):
+        self.assertEqual(self.targets('git -C "/data/vault" push'), [("push", self.p("/data/vault"))])
+        self.assertEqual(self.targets("git -C '/data/my vault' push -q"),
+                         [("push", self.p("/data/my vault"))])
+        self.assertEqual(self.targets("git -C ../other push"), [("push", self.p("../other"))])
+        self.assertEqual(self.targets("git -C /top -C b push"), [("push", self.p("/top/b"))])
+
+    def test_change_folder_before_the_command(self):
+        for cmd in ('cd "/data/vault" && git push', "cd /data/vault; git push",
+                    "cd /data/vault\ngit status\ngit push", "Set-Location -Path '/data/vault'; git push",
+                    "Set-Location /data/vault; git push", "pushd /data/vault && git push",
+                    "sl /data/vault; git push", "(cd /data/vault && git push)"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.targets(cmd), [("push", self.p("/data/vault"))])
+
+    def test_folder_changes_add_up_and_combine_with_dash_c(self):
+        self.assertEqual(self.targets("cd /data && cd vault && git push"), [("push", self.p("/data/vault"))])
+        self.assertEqual(self.targets("cd /data && git -C vault push"), [("push", self.p("/data/vault"))])
+        self.assertEqual(self.targets("cd /data && git -C /xdir push"), [("push", self.p("/xdir"))])
+
+    @unittest.skipUnless(os.name == "nt", "Git Bash drive paths exist only on Windows")
+    def test_bare_git_bash_drive_is_the_drive_root(self):
+        # Spec-only test 2026-12-14: `/c` became `c:` (drive-relative), so `cd sub` joined the base.
+        target = self.targets("cd /c && cd sub && git push")[0][1]
+        self.assertEqual(os.path.normcase(target), os.path.normcase("C:/sub"))
+        self.assertEqual(os.path.normcase(self.targets("cd /c && git push")[0][1]), "c:\\")
+
+    def test_each_occurrence_has_its_own_target(self):
+        self.assertEqual(self.targets("git -C /data/vault push && git push && cd /work2 && gh pr create --fill"),
+                         [("push", self.p("/data/vault")), ("push", self.BASE), ("pr", self.p("/work2"))])
+
+    def test_unknown_folder_is_none(self):
+        for cmd in ('git -C "$VAULT" push', "cd $env:VAULT; git push", "cd - && git push",
+                    'cd "$(git rev-parse --show-toplevel)" && git push', "cd `pwd` && git push"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.targets(cmd), [("push", None)])
+        self.assertEqual(self.targets("cd ~/vault && git push"),
+                         [("push", os.path.normpath(os.path.expanduser("~/vault")))])
+
+    def test_quoted_and_commented_text_is_not_a_folder_change(self):
+        self.assertEqual(self.targets("echo 'cd /data/vault' && git push"), [("push", self.BASE)])
+        self.assertEqual(self.targets("# cd /data/vault\ngit push"), [("push", self.BASE)])
+        self.assertEqual(self.targets("git commit -m \"cd /x; it's\" && git push"), [("push", self.BASE)])
+
+    def test_same_kinds_as_kinds_in(self):
+        for cmd in ("git push && gh pr create --fill; git push", "gh -R a/b pr merge 3",
+                    "echo 'git push'", "git commit -F - <<'EOF'\nowner's\nEOF\ngit push -q"):
+            with self.subTest(cmd=cmd):
+                kinds = []
+                for kind, _ in self.targets(cmd):
+                    if kind not in kinds:
+                        kinds.append(kind)
+                self.assertEqual(kinds, pp.kinds_in(cmd))
+
 
 if __name__ == "__main__":
     unittest.main()

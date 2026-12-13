@@ -191,9 +191,51 @@ class ProceduresTest(unittest.TestCase):
                          "# bighead-checklist: 1 <answer>; 2 <answer>; …; 9 <answer>")
 
     def test_semicolon_rule_is_stated(self):
-        # Spec-only test 2026-11-10: `;` separates entries, so it cannot appear inside one.
-        self.assertIn("no `;` inside an entry", self.denied(self.run_hook("git push")))
-        self.assertIn("no `;` inside an entry", self.denied(self.run_hook("git push")))
+        # Spec-only test 2026-11-10: `;` separates entries. WP8 finding 4 (2026-12-10): inside a
+        # parenthesised note it is allowed, because 2 of 8 real answers put one there.
+        rule = "a `;` inside an entry only in that note"
+        self.assertIn(rule, self.denied(self.run_hook("git push")))
+        self.assertIn(rule, self.denied(self.run_hook("git push")))
+
+    def test_semicolon_in_a_note_passes(self):
+        self.denied(self.run_hook("git push"))
+        self.silent(self.run_hook("git push # bighead-checklist: 1 done (tests pass; lint ok); "
+                                  "2 n/a (no tests; docs only)"))
+
+    # --- WP8 finding 2: a denied call ran no part of itself (heredoc files were not written) ---
+
+    def test_deny_text_says_nothing_ran(self):
+        phrase = "No part of this command ran"
+        reminder = self.denied(self.run_hook("git push"))
+        self.assertIn(phrase, reminder)
+        self.assertIn("heredoc", reminder)
+        refusal = self.denied(self.run_hook("git push"))
+        self.assertIn(phrase, refusal)
+        self.assertIn("heredoc", refusal)
+
+    # --- WP8 finding 3: a push to the vault from a project session is not reminded ---
+
+    def test_push_into_the_vault_is_silent_and_not_marked(self):
+        vault = self.vault.replace("\\", "/")
+        for i, cmd in enumerate([f'git -C "{vault}" push', f"cd '{vault}' && git push -q",
+                                 f'Set-Location -Path "{vault}"; git push',
+                                 f'cd "{vault}/projects" && git push']):
+            with self.subTest(cmd=cmd):
+                self.silent(self.run_hook(cmd, sid=f"v{i}"))
+                self.denied(self.run_hook("git push", sid=f"v{i}"))  # project push still reminded
+
+    def test_vault_push_next_to_a_project_push_is_reminded(self):
+        vault = self.vault.replace("\\", "/")
+        self.denied(self.run_hook(f'git -C "{vault}" push && git push'))
+
+    def test_unknown_target_is_reminded(self):
+        self.denied(self.run_hook('git -C "$VAULT" push', sid="u1"))
+        self.denied(self.run_hook("cd $env:VAULT; git push", sid="u2"))
+
+    def test_push_to_another_project_folder_is_still_reminded(self):
+        other = os.path.join(self.root, "other").replace("\\", "/")
+        os.makedirs(other)
+        self.denied(self.run_hook(f'git -C "{other}" push'))
 
     def test_malformed_rerun_with_apostrophes_is_refused_not_missed(self):
         # Real use 2026-11-12/13: an apostrophe in the commit heredoc and one in a malformed answer

@@ -98,9 +98,10 @@ Bundan sonra bir proje klasöründe açılan oturumda:
   da "Before a release"). Claude her maddeyi kontrol eder, yapılmamış madde varsa sana sorar ve
   komutu her maddeye cevap veren bir yorum satırı ekleyerek tekrar çalıştırır, örneğin
   `# bighead-checklist: 1 done; 2 n/a: CSS değişmedi; 3 user ok: ekran görüntüsüz push`.
-  Hook girişleri sayar (`;` girişleri ayırır, bu yüzden bir girişin içinde geçemez): satır yoksa,
-  sayı yanlışsa ya da çıplak `not done` varsa reddeder. Bir giriş parantez içinde kısa bir not
-  taşıyabilir, örneğin `1 done (testler geçti)`. Satır
+  Hook girişleri sayar (`;` girişleri ayırır): satır yoksa, sayı yanlışsa ya da çıplak `not done`
+  varsa reddeder. Bir giriş parantez içinde kısa bir not taşıyabilir, örneğin
+  `1 done (testler geçti; lint temiz)`; `;` yalnızca bu notun içinde geçebilir. Reddedilen çağrının
+  hiçbir parçası çalışmaz, bu yüzden ret metni komutun tamamını yeniden ister. Satır
   geçerli olunca o komut türü oturumun geri kalanında geçer; liste yoksa durdurmaz. Cevabın
   biçimini kontrol eder, doğruluğunu değil.
 - **project, save, handoff, playbook, query, ingest, research-deep, exam, career ve challenge** orada çalışır; diğer
@@ -236,7 +237,8 @@ sonra ulaşırdı. Tekrar çalıştırılan komut, her üst düzey liste maddesi
 `# bighead-checklist:` yorum satırı taşımalıdır (`done`, `n/a: <neden>` ya da `user ok: <kullanıcının
 izin verdiği şey>`); gerçek kullanımda yalnızca ret metni, 7 hatırlatmanın hiçbirinde madde madde
 cevap almadı. Tırnak içindeki metin, yorumlar ve heredoc gövdeleri (heredoc bir shell'e
-verilmiyorsa) komut olarak okunmaz. Vault içinde, tek bir hub eşleşmediğinde, liste olmadığında ve kendi hatasında sessiz
+verilmiyorsa) komut olarak okunmaz. Vault içinde, vault'ta çalışan bir push ya da PR için
+(`git -C <vault>`, öncesinde `cd <vault>`), tek bir hub eşleşmediğinde, liste olmadığında ve kendi hatasında sessiz
 kalır; durumu, eklentinin veri klasöründe oturum ve tür başına küçük bir dosyadır ve 7 gün sonra
 silinir.
 
