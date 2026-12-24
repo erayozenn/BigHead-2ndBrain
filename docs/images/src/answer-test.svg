@@ -1,0 +1,49 @@
+<!--fonts: text,semi,italic,mono-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Answer test: questions answered correctly, of 28</title>
+  <desc id="desc">One vault, 15 sources, 28 fact questions. grep over the raw sources answered 26, BM25 over raw chunks 23, /bighead:query 22, the wiki pages alone 20.</desc>
+  <style>
+    /*FONTS*/
+    svg { --paper:#FCFCFA; --ink:#141414; --mute:#5C5C5A; --rule:#D3D2CD; --grid:#E7E6E1; --bar:#8A8984; --spot:#C2361B; }
+    @media (prefers-color-scheme: dark) { svg { --paper:#0E1013; --ink:#ECEAE4; --mute:#9C9A94; --rule:#2F3237; --grid:#1E2126; --bar:#6A6964; --spot:#FF7351; } }
+    .paper { fill:var(--paper); stroke:var(--rule); }
+    .rule { stroke:var(--rule); stroke-width:1; }
+    .grid { stroke:var(--grid); stroke-width:1; }
+    .base { stroke:var(--ink); stroke-width:1.2; }
+    .ink { fill:var(--ink); } .mute { fill:var(--mute); } .spot { fill:var(--spot); } .bar { fill:var(--bar); }
+    .t { font-family:"bh-text",Georgia,"Times New Roman",serif; }
+    .s { font-family:"bh-semi",Georgia,"Times New Roman",serif; }
+    .i { font-family:"bh-italic",Georgia,"Times New Roman",serif; font-style:italic; }
+    .m { font-family:"bh-mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+
+  <rect class="paper" x="0.5" y="0.5" width="1199" height="419"/>
+
+  <text class="m mute" x="48" y="52" font-size="15">Fig. 4</text>
+  <text class="i mute" x="1152" y="52" font-size="18" text-anchor="end">Answer test, one vault, 15 sources</text>
+  <line class="rule" x1="48" y1="70" x2="1152" y2="70"/>
+
+  <text class="s ink" x="48" y="114" font-size="22">Answered correctly, of 28 fact questions</text>
+  <text class="i mute" x="48" y="140" font-size="17">Similar token cost per question. No method invented answers.</text>
+
+  <g class="grid">
+    <line x1="530.0" y1="166" x2="530.0" y2="356"/>
+    <line x1="720.0" y1="166" x2="720.0" y2="356"/>
+    <line x1="910.0" y1="166" x2="910.0" y2="356"/>
+    <line x1="1100.0" y1="166" x2="1100.0" y2="356"/>
+  </g>
+  <line class="base" x1="340" y1="166" x2="340" y2="356"/>
+  <g class="m mute" font-size="14" text-anchor="middle"><text x="340.0" y="382">0</text><text x="530.0" y="382">7</text><text x="720.0" y="382">14</text><text x="910.0" y="382">21</text><text x="1100.0" y="382">28</text></g>
+  <text class="t ink" x="316" y="200" font-size="19" text-anchor="end">grep over raw sources</text>
+  <rect class="bar" x="340" y="186" width="705.7" height="18"/>
+  <text class="m ink" x="1057.7" y="200" font-size="17">26</text>
+  <text class="t ink" x="316" y="244" font-size="19" text-anchor="end">BM25 over raw chunks</text>
+  <rect class="bar" x="340" y="230" width="624.3" height="18"/>
+  <text class="m ink" x="976.3" y="244" font-size="17">23</text>
+  <text class="m spot" x="316" y="287" font-size="17" text-anchor="end">/bighead:query</text>
+  <rect class="spot" x="340" y="274" width="597.1" height="18"/>
+  <text class="m ink" x="949.1" y="288" font-size="17">22</text>
+  <text class="t ink" x="316" y="332" font-size="19" text-anchor="end">wiki pages alone</text>
+  <rect class="bar" x="340" y="318" width="542.9" height="18"/>
+  <text class="m ink" x="894.9" y="332" font-size="17">20</text>
+</svg>

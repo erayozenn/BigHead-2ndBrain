@@ -1,0 +1,44 @@
+<!--fonts: display,dispital,text,italic,mono-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">BigHead 2ndBrain</title>
+  <desc id="desc">BigHead 2ndBrain, set like a type specimen. Your sources in, a linked, cited wiki out. Claude compiles raw sources into pages you read in Obsidian. Plain Markdown, every claim cited, a Pro or Max plan with no API key.</desc>
+  <style>
+    /*FONTS*/
+    svg { --paper:#FCFCFA; --ink:#141414; --mute:#5C5C5A; --rule:#D3D2CD; --spot:#C2361B; }
+    @media (prefers-color-scheme: dark) { svg { --paper:#0E1013; --ink:#ECEAE4; --mute:#9C9A94; --rule:#2F3237; --spot:#FF7351; } }
+    .paper { fill:var(--paper); stroke:var(--rule); }
+    .rule { stroke:var(--rule); stroke-width:1; }
+    .ink { fill:var(--ink); } .mute { fill:var(--mute); } .spot { fill:var(--spot); }
+    .d { font-family:"bh-display",Georgia,"Times New Roman",serif; }
+    .di { font-family:"bh-dispital",Georgia,"Times New Roman",serif; font-style:italic; }
+    .t { font-family:"bh-text",Georgia,"Times New Roman",serif; }
+    .i { font-family:"bh-italic",Georgia,"Times New Roman",serif; font-style:italic; }
+    .m { font-family:"bh-mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+
+  <rect class="paper" x="0.5" y="0.5" width="1199" height="459"/>
+
+  <!-- running head -->
+  <text class="m mute" x="48" y="52" font-size="15">bighead · v0.8</text>
+  <text class="m mute" x="1152" y="52" font-size="15" text-anchor="end">for Claude Code and Obsidian</text>
+  <line class="rule" x1="48" y1="70" x2="1152" y2="70"/>
+
+  <!-- specimen title -->
+  <text class="ink" x="40" y="214" font-size="142" letter-spacing="-3.2"><tspan class="d">BigHead</tspan><tspan class="di spot" dx="30">2ndBrain</tspan></text>
+
+  <!-- waterfall of the product's own copy -->
+  <line class="rule" x1="48" y1="256" x2="1152" y2="256"/>
+  <text class="t ink" x="48" y="304" font-size="38">Your sources in. A linked, cited wiki out.<tspan class="spot" font-size="22" dy="-16">1</tspan></text>
+  <text class="m mute" x="1152" y="302" font-size="14" text-anchor="end">38 / 46</text>
+
+  <text class="t ink" x="48" y="346" font-size="24">Claude compiles raw sources into pages; you read them in Obsidian.</text>
+  <text class="m mute" x="1152" y="344" font-size="14" text-anchor="end">24 / 30</text>
+
+  <text class="t mute" x="48" y="380" font-size="18">Plain Markdown, every claim cited, a Pro or Max plan with no API key.</text>
+  <text class="m mute" x="1152" y="379" font-size="14" text-anchor="end">18 / 24</text>
+
+  <!-- footnote -->
+  <line class="rule" x1="48" y1="406" x2="1152" y2="406"/>
+  <text class="i mute" x="48" y="436" font-size="18"><tspan class="m spot" font-size="14" dy="-6">1</tspan><tspan dx="8" dy="6">Every claim on a wiki page links to the source it came from.</tspan></text>
+  <text class="i mute" x="1152" y="436" font-size="18" text-anchor="end">After Andrej Karpathy's LLM Wiki pattern.</text>
+</svg>

@@ -1,0 +1,102 @@
+<!--fonts: display,text,semi,italic,mono-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomy of a wiki page</title>
+  <desc id="desc">An example wiki page with frontmatter, a summary for future agents, claims that cite sources, a dated fact, a disputed claim with both sides cited, and a provisional marker, each numbered and explained.</desc>
+  <style>
+    /*FONTS*/
+    svg { --paper:#FCFCFA; --ink:#141414; --mute:#5C5C5A; --rule:#D3D2CD; --spot:#C2361B; --tint:#F1F0EB; }
+    @media (prefers-color-scheme: dark) { svg { --paper:#0E1013; --ink:#ECEAE4; --mute:#9C9A94; --rule:#2F3237; --spot:#FF7351; --tint:#171A1F; } }
+    .paper { fill:var(--paper); stroke:var(--rule); }
+    .rule { stroke:var(--rule); stroke-width:1; }
+    .tint { fill:var(--tint); stroke:var(--rule); }
+    .ink { fill:var(--ink); } .mute { fill:var(--mute); } .spot { fill:var(--spot); }
+    .d { font-family:"bh-display",Georgia,"Times New Roman",serif; }
+    .t { font-family:"bh-text",Georgia,"Times New Roman",serif; }
+    .s { font-family:"bh-semi",Georgia,"Times New Roman",serif; }
+    .i { font-family:"bh-italic",Georgia,"Times New Roman",serif; font-style:italic; }
+    .m { font-family:"bh-mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+
+  <rect class="paper" x="0.5" y="0.5" width="1199" height="719"/>
+
+  <!-- running head -->
+  <text class="m mute" x="48" y="52" font-size="15">Fig. 2</text>
+  <text class="i mute" x="1152" y="52" font-size="18" text-anchor="end">Anatomy of a wiki page</text>
+  <line class="rule" x1="48" y1="70" x2="1152" y2="70"/>
+
+  <!-- the page -->
+  <text class="m mute" x="96" y="112" font-size="15">wiki/concepts/retrieval-practice.md</text>
+  <line class="rule" x1="96" y1="126" x2="624" y2="126"/>
+
+  <g class="m" font-size="16">
+    <text class="mute" x="96" y="158">---</text>
+    <text class="ink" x="96" y="182">type: <tspan class="mute">concept</tspan></text>
+    <text class="ink" x="96" y="206">status: <tspan class="mute">active</tspan></text>
+    <text class="ink" x="96" y="230">updated: <tspan class="mute">2026-05-14</tspan></text>
+    <text class="ink" x="96" y="254">sources: <tspan class="spot">["[[raw/paper.pdf]]"]</tspan></text>
+    <text class="ink" x="96" y="278">aliases: <tspan class="mute">[geri çağırma pratiği]</tspan></text>
+    <text class="mute" x="96" y="302">---</text>
+  </g>
+
+  <rect class="tint" x="96" y="320" width="528" height="82"/>
+  <g class="m" font-size="15">
+    <text class="ink" x="112" y="346">[!summary]- For future agent</text>
+    <text class="mute" x="112" y="369">What: retrieval practice vs. rereading.</text>
+    <text class="mute" x="112" y="391">Why kept: core study method. Goes stale: never.</text>
+  </g>
+
+  <text class="d ink" x="96" y="452" font-size="36">Retrieval practice</text>
+
+  <g class="t ink" font-size="19">
+    <text x="96" y="492">Self-testing beats rereading for long-term recall</text>
+    <text x="96" y="518"><tspan class="m spot" font-size="16">[[src-paper]]</tspan>.</text>
+    <text x="96" y="558"><tspan class="s">2026-05:</tspan> the course exam is open-book <tspan class="m spot" font-size="16">[[raw/syllabus.pdf]]</tspan>.</text>
+    <text x="96" y="598">Gains on complex material are <tspan class="i">(disputed)</tspan>:</text>
+    <text x="96" y="624"><tspan class="m spot" font-size="16">[[src-study-a]]</tspan> vs. <tspan class="m spot" font-size="16">[[src-study-b]]</tspan>.</text>
+    <text x="96" y="660">The gain grows with delay <tspan class="i">(provisional)</tspan>.</text>
+  </g>
+
+  <!-- margin numerals -->
+  <g class="m spot" font-size="16" text-anchor="end">
+    <text x="76" y="230">1</text>
+    <text x="76" y="369">2</text>
+    <text x="76" y="505">3</text>
+    <text x="76" y="558">4</text>
+    <text x="76" y="611">5</text>
+    <text x="76" y="660">6</text>
+  </g>
+
+  <!-- annotations -->
+  <line class="rule" x1="688" y1="96" x2="688" y2="676"/>
+  <g>
+    <text class="m spot" x="724" y="146" font-size="16">1</text>
+    <text class="s ink" x="752" y="146" font-size="20">Frontmatter on every page</text>
+    <text class="i mute" x="752" y="172" font-size="17">Type, status, dates and sources. Search terms</text>
+    <text class="i mute" x="752" y="194" font-size="17">in your own language go in aliases.</text>
+
+    <text class="m spot" x="724" y="244" font-size="16">2</text>
+    <text class="s ink" x="752" y="244" font-size="20">Summary for future agents</text>
+    <text class="i mute" x="752" y="270" font-size="17">What the page is, why it is kept, and when</text>
+    <text class="i mute" x="752" y="292" font-size="17">it goes stale.</text>
+
+    <text class="m spot" x="724" y="342" font-size="16">3</text>
+    <text class="s ink" x="752" y="342" font-size="20">Every claim cites a source</text>
+    <text class="i mute" x="752" y="368" font-size="17">A source page or the raw file itself, as a</text>
+    <text class="i mute" x="752" y="390" font-size="17">wikilink you can click in Obsidian.</text>
+
+    <text class="m spot" x="724" y="440" font-size="16">4</text>
+    <text class="s ink" x="752" y="440" font-size="20">Facts that change carry a date</text>
+    <text class="i mute" x="752" y="466" font-size="17">Statements are timeless, dated, or a pointer.</text>
+    <text class="i mute" x="752" y="488" font-size="17">Undated present tense is not allowed.</text>
+
+    <text class="m spot" x="724" y="538" font-size="16">5</text>
+    <text class="s ink" x="752" y="538" font-size="20">Conflicts stay visible</text>
+    <text class="i mute" x="752" y="564" font-size="17">Both sides are kept, both are cited, and the</text>
+    <text class="i mute" x="752" y="586" font-size="17">claim is marked (disputed).</text>
+
+    <text class="m spot" x="724" y="636" font-size="16">6</text>
+    <text class="s ink" x="752" y="636" font-size="20">Uncertainty is marked</text>
+    <text class="i mute" x="752" y="662" font-size="17">(provisional) when evidence is thin,</text>
+    <text class="i mute" x="752" y="684" font-size="17">(unsupported) when there is none.</text>
+  </g>
+</svg>

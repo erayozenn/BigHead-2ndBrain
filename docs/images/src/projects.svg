@@ -1,0 +1,102 @@
+<!--fonts: text,semi,italic,mono-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Using the vault from a code repo</title>
+  <desc id="desc">An example project, my-app. 1: a Claude Code session opened in the repo starts with a short note naming the vault, the project hub and a step due in three days. 2: the hub in the vault holds the goal, current state, next step, decisions and lessons, so a cold session can continue. 3: the first git push of the session is stopped once and shows the project's "Before a push" checklist; the rerun carries one comment line answering every item and passes.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="ahf" d="M0,1 L9,5 L0,9"/>
+    </marker>
+  </defs>
+  <style>
+    /*FONTS*/
+    svg { --paper:#FCFCFA; --ink:#141414; --mute:#5C5C5A; --rule:#D3D2CD; --spot:#C2361B; --tint:#F1F0EB; }
+    @media (prefers-color-scheme: dark) { svg { --paper:#0E1013; --ink:#ECEAE4; --mute:#9C9A94; --rule:#2F3237; --spot:#FF7351; --tint:#171A1F; } }
+    .paper { fill:var(--paper); stroke:var(--rule); }
+    .rule { stroke:var(--rule); stroke-width:1; }
+    .tint { fill:var(--tint); stroke:var(--rule); }
+    .ink { fill:var(--ink); } .mute { fill:var(--mute); } .spot { fill:var(--spot); }
+    .flow { fill:none; stroke:var(--ink); stroke-width:1.2; }
+    .ahf { fill:none; stroke:var(--ink); stroke-width:1.2; }
+    .box { fill:none; stroke:var(--ink); stroke-width:1.2; }
+    .tick { fill:none; stroke:var(--spot); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .t { font-family:"bh-text",Georgia,"Times New Roman",serif; }
+    .s { font-family:"bh-semi",Georgia,"Times New Roman",serif; }
+    .i { font-family:"bh-italic",Georgia,"Times New Roman",serif; font-style:italic; }
+    .m { font-family:"bh-mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+
+  <rect class="paper" x="0.5" y="0.5" width="1199" height="759"/>
+
+  <!-- running head -->
+  <text class="m mute" x="48" y="52" font-size="15">Fig. 3</text>
+  <text class="i mute" x="1152" y="52" font-size="18" text-anchor="end">The same memory, from a code repo</text>
+  <line class="rule" x1="48" y1="70" x2="1152" y2="70"/>
+
+  <!-- 1: session note -->
+  <text class="m spot" x="48" y="114" font-size="16">1</text>
+  <text class="s ink" x="72" y="114" font-size="22">Session start in the repo</text>
+  <rect class="tint" x="48" y="134" width="512" height="300"/>
+  <text class="m mute" x="68" y="164" font-size="14">~/code/my-app $ claude</text>
+  <line class="rule" x1="48" y1="178" x2="560" y2="178"/>
+  <g class="m ink" font-size="15">
+    <text x="68" y="208"><tspan class="spot">[bighead]</tspan> Your vault is at ~/vault.</text>
+    <text x="68" y="232">This folder belongs to the project</text>
+    <text x="68" y="256">"my-app". Hub: projects/my-app/my-app.md</text>
+    <text x="68" y="292">Due soon: 1. Add CSV export</text>
+    <text x="158" y="316" class="spot">due 2026-05-20, in 3 days</text>
+    <text x="68" y="352">Before a PR or push: read ## Procedures</text>
+    <text x="68" y="388" class="mute">Rules: research before building; show</text>
+    <text x="68" y="412" class="mute">hub changes before writing them.</text>
+  </g>
+
+  <path class="flow" d="M572,284 L628,284" marker-end="url(#ah)"/>
+  <text class="i mute" x="600" y="310" font-size="15" text-anchor="middle">reads</text>
+
+  <!-- 2: hub page -->
+  <text class="m spot" x="640" y="114" font-size="16">2</text>
+  <text class="s ink" x="664" y="114" font-size="22">The project hub in your vault</text>
+  <text class="m mute" x="640" y="164" font-size="14">vault/projects/my-app/my-app.md</text>
+  <line class="rule" x1="640" y1="178" x2="1152" y2="178"/>
+  <g class="t ink" font-size="18">
+    <text x="640" y="210"><tspan class="s">Goal.</tspan> Reports a team can export and share.</text>
+    <text x="640" y="250" class="s">Current state</text>
+    <text x="640" y="274">As of 2026-05-17: PDF export works; CSV half done.</text>
+    <text x="640" y="314" class="s">Next step</text>
+    <text x="640" y="338">1. Add CSV export, due 2026-05-20.</text>
+    <text x="640" y="378" class="s">Decisions</text>
+    <text x="640" y="402">2026-05-12: CSV before XLSX. Why: no new dependency.</text>
+    <text x="640" y="434" class="mute">Lessons · Related: <tspan class="m spot" font-size="15">[[my-app-overview]]</tspan></text>
+  </g>
+
+  <!-- 3: checklist before push -->
+  <line class="rule" x1="48" y1="478" x2="1152" y2="478"/>
+  <text class="m spot" x="48" y="522" font-size="16">3</text>
+  <text class="s ink" x="72" y="522" font-size="22">The first git push of the session</text>
+
+  <text class="m ink" x="48" y="586" font-size="17">git push</text>
+  <path class="flow" d="M140,580 L214,580" marker-end="url(#ah)"/>
+  <text class="i mute" x="177" y="606" font-size="15" text-anchor="middle">stopped once</text>
+
+  <text class="s ink" x="232" y="560" font-size="19">Before a push</text>
+  <line class="rule" x1="232" y1="574" x2="520" y2="574"/>
+  <g class="t ink" font-size="18">
+    <rect class="box" x="232" y="590" width="14" height="14"/><path class="tick" d="M235,597 l3.5,3.5 l5.5,-7"/><text x="258" y="603">1  Tests pass</text>
+    <rect class="box" x="232" y="622" width="14" height="14"/><path class="tick" d="M235,629 l3.5,3.5 l5.5,-7"/><text x="258" y="635">2  No secrets in the diff</text>
+    <rect class="box" x="232" y="654" width="14" height="14"/><text x="258" y="667">3  Changelog updated</text>
+  </g>
+  <text class="i mute" x="232" y="700" font-size="15">from the project's ## Procedures</text>
+
+  <path class="flow" d="M540,612 L612,612" marker-end="url(#ah)"/>
+  <text class="i mute" x="576" y="638" font-size="15" text-anchor="middle">rerun with</text>
+  <text class="i mute" x="576" y="656" font-size="15" text-anchor="middle">answers</text>
+
+  <rect class="tint" x="628" y="548" width="524" height="96"/>
+  <g class="m" font-size="15">
+    <text class="spot" x="648" y="588"># bighead-checklist: 1 done; 2 done; 3 n/a: docs only</text>
+    <text class="ink" x="648" y="620">git push</text>
+  </g>
+  <path class="tick" d="M630,676 l4.5,4.5 l7.5,-9.5"/>
+  <text class="t ink" x="652" y="682" font-size="18">Passes. No more stops for pushes this session.</text>
+  <text class="i mute" x="652" y="708" font-size="16">The hook checks that every item is answered, not that</text>
+  <text class="i mute" x="652" y="728" font-size="16">the answer is true.</text>
+</svg>

@@ -1,0 +1,101 @@
+<!--fonts: display,text,semi,italic,mono-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="612" viewBox="0 0 1200 612" role="img" aria-labelledby="title desc">
+  <title id="title">How it works</title>
+  <desc id="desc">Sources in raw/ are compiled by /ingest into the wiki. /query answers from the wiki with every claim cited, and /save turns good answers into synthesis pages. CLAUDE.md, CRITICAL_FACTS.md and hot.md load every session; /handoff rewrites hot.md at session end; /init creates the layout from templates.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path class="ahf" d="M0,1 L9,5 L0,9"/>
+    </marker>
+  </defs>
+  <style>
+    /*FONTS*/
+    svg { --paper:#FCFCFA; --ink:#141414; --mute:#5C5C5A; --rule:#D3D2CD; --spot:#C2361B; }
+    @media (prefers-color-scheme: dark) { svg { --paper:#0E1013; --ink:#ECEAE4; --mute:#9C9A94; --rule:#2F3237; --spot:#FF7351; } }
+    .paper { fill:var(--paper); stroke:var(--rule); }
+    .rule { stroke:var(--rule); stroke-width:1; }
+    .ink { fill:var(--ink); } .mute { fill:var(--mute); } .spot { fill:var(--spot); }
+    .flow { fill:none; stroke:var(--ink); stroke-width:1.2; }
+    .ahf { fill:none; stroke:var(--ink); stroke-width:1.2; }
+    .knock { fill:var(--paper); }
+    .d { font-family:"bh-display",Georgia,"Times New Roman",serif; }
+    .t { font-family:"bh-text",Georgia,"Times New Roman",serif; }
+    .s { font-family:"bh-semi",Georgia,"Times New Roman",serif; }
+    .i { font-family:"bh-italic",Georgia,"Times New Roman",serif; font-style:italic; }
+    .m { font-family:"bh-mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+  </style>
+
+  <rect class="paper" x="0.5" y="0.5" width="1199" height="611"/>
+
+  <!-- running head -->
+  <text class="m mute" x="48" y="52" font-size="15">Fig. 1</text>
+  <text class="i mute" x="1152" y="52" font-size="18" text-anchor="end">From sources to cited answers</text>
+  <line class="rule" x1="48" y1="70" x2="1152" y2="70"/>
+
+  <!-- column 1: sources -->
+  <text class="d ink" x="48" y="140" font-size="44">Sources</text>
+  <text class="m mute" x="48" y="170" font-size="15">raw/ · never modified</text>
+  <line class="rule" x1="48" y1="188" x2="348" y2="188"/>
+  <g class="m ink" font-size="17">
+    <text x="48" y="222">paper.pdf</text>
+    <text x="48" y="254">lecture-03.pdf</text>
+    <text x="48" y="286">web/article.md</text>
+  </g>
+
+  <!-- column 2: wiki -->
+  <text class="d ink" x="450" y="140" font-size="44">Wiki</text>
+  <text class="m mute" x="450" y="170" font-size="15">wiki/ · written by Claude</text>
+  <line class="rule" x1="450" y1="188" x2="750" y2="188"/>
+  <g class="m ink" font-size="17">
+    <text x="450" y="222">sources/</text>
+    <text x="450" y="254">concepts/</text>
+    <text x="450" y="286">entities/</text>
+    <text x="450" y="318">syntheses/</text>
+  </g>
+  <text class="m mute" x="450" y="348" font-size="14">index.md · log.md · hot.md</text>
+
+  <!-- column 3: answer -->
+  <text class="d ink" x="852" y="140" font-size="44">Answer</text>
+  <text class="m mute" x="852" y="170" font-size="15">in chat · every claim cited</text>
+  <line class="rule" x1="852" y1="188" x2="1152" y2="188"/>
+  <g class="t ink" font-size="19">
+    <text x="852" y="222">Self-testing beats rereading</text>
+    <text x="852" y="248">for recall.<tspan class="m spot" font-size="12" dy="-8">1</tspan></text>
+    <text x="852" y="282">The gain grows with delay</text>
+    <text x="852" y="308"><tspan class="i">(provisional)</tspan>.<tspan class="m spot" font-size="12" dy="-8">2</tspan></text>
+  </g>
+  <text class="m mute" x="852" y="344" font-size="14"><tspan class="spot">1</tspan> [[retrieval-practice]]</text>
+  <text class="m mute" x="852" y="364" font-size="14"><tspan class="spot">2</tspan> [[src-paper]]</text>
+
+  <!-- ingest / query -->
+  <path class="flow" d="M360,252 L438,252" marker-end="url(#ah)"/>
+  <text class="m spot" x="399" y="238" font-size="15" text-anchor="middle">/ingest</text>
+  <text class="i mute" x="399" y="276" font-size="16" text-anchor="middle">discuss,</text>
+  <text class="i mute" x="399" y="295" font-size="16" text-anchor="middle">compile</text>
+
+  <path class="flow" d="M762,252 L840,252" marker-end="url(#ah)"/>
+  <text class="m spot" x="801" y="238" font-size="15" text-anchor="middle">/query</text>
+  <text class="i mute" x="801" y="276" font-size="16" text-anchor="middle">hot, index,</text>
+  <text class="i mute" x="801" y="295" font-size="16" text-anchor="middle">pages</text>
+
+  <!-- save loop -->
+  <path class="flow" d="M1002,378 V398 H600 V362" marker-end="url(#ah)"/>
+  <rect class="knock" x="764" y="386" width="76" height="24"/>
+  <text class="m spot" x="802" y="403" font-size="15" text-anchor="middle">/save</text>
+  <text class="i mute" x="802" y="428" font-size="16" text-anchor="middle">good answers become syntheses</text>
+
+  <!-- session memory -->
+  <line class="rule" x1="48" y1="452" x2="1152" y2="452"/>
+  <text class="s ink" x="48" y="490" font-size="21">Session memory</text>
+  <text class="i mute" x="48" y="516" font-size="16">loaded at every session start</text>
+
+  <text class="m ink" x="360" y="490" font-size="17">CLAUDE.md</text>
+  <text class="i mute" x="360" y="516" font-size="16">schema: map and rules</text>
+  <text class="m ink" x="600" y="490" font-size="17">CRITICAL_FACTS.md</text>
+  <text class="i mute" x="600" y="516" font-size="16">who you are, your goals</text>
+  <text class="m ink" x="852" y="490" font-size="17">hot.md</text>
+  <text class="i mute" x="852" y="516" font-size="16">now, recent, key facts;</text>
+  <text class="i mute" x="852" y="538" font-size="16">rewritten by <tspan class="m spot" font-size="15">/handoff</tspan> at session end</text>
+
+  <line class="rule" x1="48" y1="560" x2="1152" y2="560"/>
+  <text class="i mute" x="48" y="586" font-size="16"><tspan class="m spot" font-size="15">/init</tspan> creates this whole layout from templates. Browse it all in Obsidian: graph view, backlinks, search.</text>
+</svg>

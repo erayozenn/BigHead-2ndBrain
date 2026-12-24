@@ -1,17 +1,15 @@
-# BigHead 2ndBrain
+<p align="right"><a href="README.md">English</a> · <b>Türkçe</b></p>
 
-![BigHead 2ndBrain — kaynakların girer, bağlantılı ve kaynaklı bir wiki çıkar](docs/images/hero.svg)
-
-> **Durum: v0.8 — deneysel.** Skill'ler ve vault şeması 0.x sürümleri arasında hâlâ
-> değişebilir. Güncellemeler mevcut bir vault'u asla yeniden yazmaz; vault'unun `CLAUDE.md`
-> dosyasının ilk satırı hangi şablondan kurulduğunu gösterir. Şimdiye kadar Windows'ta test
-> edildi; macOS ve Linux geri bildirimleri memnuniyetle karşılanır.
+<p><img src="docs/images/hero.svg" alt="BigHead 2ndBrain. Kaynakların girer, bağlantılı ve kaynaklı bir wiki çıkar. Claude Code ve Obsidian için ikinci beyin." width="100%"></p>
 
 **Claude Code + Obsidian** için kişisel bir ikinci beyin. Andrej Karpathy'nin "LLM Wiki"
 desenine dayanır: sen değişmez ham kaynakları toplarsın, Claude bunlardan birbirine bağlı bir
 wiki derler ve bakımını yapar; kısa bir şema dosyası ikinizi aynı kurallarda tutar.
 
-[English](README.md)
+> **Durum: v0.8, deneysel.** Skill'ler ve vault şeması 0.x sürümleri arasında hâlâ
+> değişebilir. Güncellemeler mevcut bir vault'u asla yeniden yazmaz; vault'unun `CLAUDE.md`
+> dosyasının ilk satırı hangi şablondan kurulduğunu gösterir. Şimdiye kadar Windows'ta test
+> edildi; macOS ve Linux geri bildirimleri memnuniyetle karşılanır.
 
 ## Neden
 
@@ -23,13 +21,23 @@ wiki derler ve bakımını yapar; kısa bir şema dosyası ikinizi aynı kuralla
   yeniden adlandırmaz, Obsidian ayarlarına dokunmaz.
 - **Aboneliğe uygun.** Claude Pro/Max için tasarlandı; API key gerekmez.
 
-![Bir wiki sayfasının anatomisi: frontmatter, gelecekteki ajan için özet, kaynaklı iddialar, tarihli bilgiler, tartışmalı ve geçici işaretleri](docs/images/page-anatomy.svg)
+## Hızlı başlangıç
+
+```
+claude plugin marketplace add erayozenn/BigHead-2ndBrain
+claude plugin install bighead@bighead
+```
+
+Sonra Claude Code'u boş bir klasörde (veya mevcut bir Obsidian vault'unda) aç, `/bighead:init`
+çalıştır ve [docs/obsidian-setup.md](docs/obsidian-setup.md) adımlarını izle. Ondan sonra düz
+cümlelerle iste: "bu makaleyi ingest et", "wiki'm X hakkında ne diyor", "bunu kaydet". Claude uygun
+skill'i kendisi seçer.
+
+Kurulum, güncelleme ve gereksinimlerin tamamı: [Kurulum](#kurulum).
 
 ## Nasıl çalışır
 
-![Nasıl çalışır: ham kaynaklar /ingest ile wiki'ye derlenir, /query wiki'den cevaplar, /save wiki'yi genişletir; oturum hafızasını /handoff korur](docs/images/how-it-works.svg)
-
-Ayrıntılar: [docs/architecture.md](docs/architecture.md) (İngilizce).
+<p><img src="docs/images/how-it-works.svg" alt="Nasıl çalışır: ham kaynaklar /ingest ile wiki'ye derlenir, /query wiki'den cevaplar, /save wiki'yi genişletir; oturum hafızasını /handoff korur" width="100%"></p>
 
 ```
 raw/     senin kaynakların (Claude için salt okunur)
@@ -37,128 +45,42 @@ wiki/    Claude'un yazdığı sayfalar: kaynaklar, kavramlar, varlıklar, sentez
 notes/   senin notların (Claude asla düzenlemez)
 ```
 
-## Kurulum
+Wiki'deki her sayfa aynı şemaya uyar ve bir hook her sayfayı Claude yazarken kontrol eder:
 
-Terminalde:
+<p><img src="docs/images/page-anatomy.svg" alt="Bir wiki sayfasının anatomisi: frontmatter, gelecekteki ajan için özet, kaynaklı iddialar, tarihli bilgiler, tartışmalı ve geçici işaretleri" width="100%"></p>
 
-```
-claude plugin marketplace add erayozenn/BigHead-2ndBrain
-claude plugin install bighead@bighead
-claude plugin list        # bighead@bighead  Status: ✔ enabled
-```
+Ayrıntılar: [docs/architecture.md](docs/architecture.md) (İngilizce).
 
-Ya da bir Claude Code oturumunda: `/plugin marketplace add erayozenn/BigHead-2ndBrain`, ardından
-`/plugin install bighead@bighead` — bu, plugin'in panelini açar; kurulumu orada
-onaylarsın. Sonra yeni bir oturum başlat (veya `/reload-plugins` çalıştır).
+## Neler yapabilirsin
 
-Ardından boş bir klasörde (veya mevcut bir Obsidian vault'unda) `/bighead:init` çalıştır ve [docs/obsidian-setup.md](docs/obsidian-setup.md)
-adımlarını izle.
+Her skill `/bighead:<ad>` olarak çalışır ya da isteğin uyduğunda kendiliğinden devreye girer.
 
-## Güncelleme
+**Wiki'yi kur**
 
-Bu marketplace için otomatik güncelleme varsayılan olarak kapalıdır, bu yüzden elle güncelle:
+- **`init`** — Şablonlardan bir vault kurar. Önce deneme çalıştırması; hiçbir dosyanın üzerine yazmaz.
+- **`ingest`** — PDF, web sayfası, metin dosyası ya da video transcript'ini `raw/` içine alır, seninle tartışır, kaynaklı wiki sayfaları yazar.
+- **`query`** — Okuma bütçesi içinde wiki'den cevap verir, her iddiayı kaynaklar, wiki yetmediğinde söyler.
+- **`save`** — İyi bir cevabı ya da karşılaştırmayı sentez sayfası olarak saklar.
+- **`lint`** — Wiki'nin sağlık kontrolü: şema, kırık linkler, kopyalar, eskimiş sayfalar, çelişkiler. Yalnızca onayladıklarını düzeltir.
 
-```
-claude plugin update bighead@bighead
-```
+**Ondan öğren**
 
-Sonra yeni bir oturum başlat (veya `/reload-plugins` çalıştır). Otomatik güncelleme için `/plugin`
-panelini aç, **Marketplaces** sekmesinde `bighead`'i seç ve **Enable auto-update**'i seç. Vault'un
-değişmez.
+- **`teach-back`** — Bir konuyu kendi cümlelerinle anlat; eksikler ve hatalar soru olarak döner.
+- **`review`** — Obsidian Spaced Repetition formatında bilgi kartları ve sohbette sınav.
+- **`exam`** — Sayfalara göre puanlanan deneme sınavı, proje savunması ya da mülakat pratiği.
+- **`research-deep`** — Vault'un ötesinde araştırma: önce wiki, sonra web; kaynakları sıralı, atıflı bir rapor.
 
-0.8.0'dan itibaren vault'un `.claude/settings.json` dosyası her yol kuralını iki kez listeler:
-`/raw/**` (vault köküne bağlı) ve `./raw/**` (o anki klasör). Böylece Claude `cd wiki` çalıştırsa
-da kurallar geçerli kalır. 0.8.0'dan önce kurulmuş bir vault eski dosyasını korur: `/` ile başlayan
-satırları `templates/vault/claude-settings.json.tmpl` dosyasından `deny` ve `ask` listelerine elle
-kopyala.
+**Projeleri ve günleri yürüt**
 
-## Başka proje klasörlerinden kullanım
+- **`project`** — Her proje için temiz bir oturumun devam edebileceği tek bir hub sayfası, artı standup.
+- **`playbook`** — Denenmiş prosedürler; her adımda kanıt, tekrar kullanmadan önce bir hüküm.
+- **`challenge`** — Bir karara ya da fikre kendi sayfalarından itirazlarla red-team.
+- **`handoff`** — Oturumu kapat: hot cache'i yeniden yaz ki sonraki oturum sıfırdan devam etsin.
+- **`today`** / **`weekly`** — Güne başlangıç planı; eskimiş hub'ları işaretleyen haftalık değerlendirme.
+- **`career`** — Kanıt linkli wins log, ona göre kontrol edilen CV maddeleri, iş ilanı eşleştirme.
 
-Claude Code'u genelde vault'ta değil, bir kod reposunda açarsın. Orada da aynı hafızayı kullanmak
-için plugin'in **Vault folder** seçeneğine vault'unun klasörünü yaz: oturumda
-`/plugin configure bighead@bighead`, ya da `claude plugin install bighead@bighead --config vault_path=<vault klasörü>`. Boş bırakırsan kit yalnızca vault içinde çalışır. Claude Code başladığın klasörün
-dışındaki okumaları engelleyebileceği için vault'u kullanıcı ayarlarına da ekle
-(`"permissions": {"additionalDirectories": ["<vault klasörü>"]}`) ya da oturumu
-`claude --add-dir <vault klasörü>` ile başlat.
-
-Bundan sonra bir proje klasöründe açılan oturumda:
-
-- **Oturum başında kısa bir not** (yaklaşık 500 token) gelir: vault'un yeri, `**Repo.**` yolu bu
-  klasörü içeren (ya da isteğe bağlı `**Remote.**` satırı reponun remote'uyla eşleşen) proje
-  hub'ı ve vault dışından çalışma kuralları: yapmadan önce araştır, hub değişikliğini yazmadan önce
-  göster, tarihli wiki bilgilerini kontrol et, hub'ı ve kendi klasöründe linklediği sayfaları oku
-  ama istenmedikçe başka projeye bakma, vault
-  içeriğini repoya, commit'lere ya da PR'lara koyma. Birden çok hub eşleşirse Claude sorar; hiçbiri
-  eşleşmezse hub adı vermez. Tek hub eşleşince tarihi geçmiş ya da 7 gün içinde dolan sıradaki
-  adımları da gösterir (`📅 YYYY-MM-DD`, Obsidian Tasks biçimi) ve projenin `## People` ile
-  `## Procedures` bölümlerini işaret eder; böylece "PR öncesi" gibi listeler doğru anda okunur.
-- **Kontrol listesi:** Claude bir oturumda ilk kez `git push`, `gh pr create` ya da `gh pr merge`
-  çalıştırdığında bir hook o tek çağrıyı durdurur ve projenin `## Procedures` bölümündeki uygun
-  `### Before ...` listesini gösterir (push için yoksa "Before a PR"; merge için "Before a merge" ya
-  da "Before a release"). Claude her maddeyi kontrol eder, yapılmamış madde varsa sana sorar ve
-  komutu her maddeye cevap veren bir yorum satırı ekleyerek tekrar çalıştırır, örneğin
-  `# bighead-checklist: 1 done; 2 n/a: CSS değişmedi; 3 user ok: ekran görüntüsüz push`.
-  Hook girişleri sayar (`;` girişleri ayırır): satır yoksa, sayı yanlışsa ya da çıplak `not done`
-  varsa reddeder. Bir giriş parantez içinde kısa bir not taşıyabilir, örneğin
-  `1 done (testler geçti; lint temiz)`; `;` yalnızca bu notun içinde geçebilir. Reddedilen çağrının
-  hiçbir parçası çalışmaz, bu yüzden ret metni komutun tamamını yeniden ister. Satır
-  geçerli olunca o komut türü oturumun geri kalanında geçer; liste yoksa durdurmaz. Cevabın
-  biçimini kontrol eder, doğruluğunu değil.
-- **project, save, handoff, playbook, query, ingest, research-deep, exam, career ve challenge** orada çalışır; diğer
-  skill'ler yalnızca vault içinde çalışır.
-- **"Bunu kaydet"** slash komut olmadan çalışır: proje kararları hub'a (değişikliği onaylayınca),
-  genel bilgi wiki'ye gider; sonraki proje onu oradan bulabilir.
-- **Koruma:** `wiki/`, `cards/`, `index.md`, `log.md` ve `hot.md`'ye yazma doğrudan geçer; vault'taki
-  diğer her yol, accept-edits modunda bile önce sorar. Vault'a yönelik shell silme ve taşıma
-  komutları reddedilir.
-
-Gerçek bir vault'un kopyası, iki repo ve hub'ı olmayan bir klasörle kabul testinden geçti; sonuçları
-çalıştırmadan önce dondurulmuş bir spec'e göre kör bir değerlendirici puanladı: hafıza 14/14 bilgi
-ve uydurma yok, yapmadan önce araştırma, slash komutsuz kaydetme, bir projede kaydedilen bilginin
-diğerinden bulunması (bir ipucundan sonra), tarihli wiki bilgisinin PyPI'dan kontrolü, commit'lerde
-vault metni yok, shell silmeleri engelli. İlk çalıştırma beş senaryoda kaldı, çünkü proje
-oturumları vault'un `CLAUDE.md` dosyasını hiç yüklemiyor; artık oturum notu bu kuralları taşıyor.
-Tek vault, tek model, yalnızca Windows.
-
-**Standup.** "Bu projede bugün ne yapmalıyım" dediğinde (ya da standup istediğinde) Claude
-`project standup` çalıştırır: hub'daki tarihli adımlar, People bölümü, hub güncellendiğinden beri
-gelen commit'ler ve hub'daki `**Remote.**` üzerinde salt okunur `gh` sorguları (açık PR'ların ve
-her birinin neyi beklediği, senden istenen incelemeler, sana atanan issue'lar ve milestone
-tarihleri) birleşip bugün yapılacak en fazla üç iş ve kimin kimi beklediği listesine dönüşür.
-GitHub CLI'de oturum açık olmalı; ağa sadece istendiğinde çıkar ve hiçbir şey göndermez. Takım
-arkadaşlarına mesajları senin göndermen için taslak olarak yazar.
-
-**Hub gerçek işte kullanılıyor mu?** Kit klasöründe `python skills/project/scripts/usage_report.py --human`
-Claude Code oturum kayıtlarını okur ve notunda hub adı geçen oturumlar için sayar: hub okundu mu,
-proje dosyaları düzenlendi mi, hub güncellendi mi ve proje dosyaları kaç kez hub güncellenmeden
-değişti; ayrıca kaç kontrol listesi hatırlatması gösterildiğini ve hatırlatılan komutların kaçının
-tekrar çalıştırıldığını sayar. Yalnızca okur, model çağırmaz, hiçbir şey yazmaz ve `--names` eklemedikçe proje adı
-vermez. Varsayılan aralık 14 gün (`--days 0` hepsi); `--since YYYY-AA-GG` yalnızca o günden
-sonraki hatırlatmaları sayar (bir değişiklikten sonra ölçmek için). Devam ettirilen bir oturumun
-kaydında tekrarlanan hatırlatma bir kez sayılır. Kayıt biçimi belgelenmemiş olduğu için
-sayıları kanıt değil, işaret olarak al.
-
-**Oturum kayıtlarını sakla.** Claude Code 30 günden eski oturum kayıtlarını varsayılan olarak siler
-([belge](https://code.claude.com/docs/en/claude-directory)). Daha geriye bakmak ya da ölçmek için
-`~/.claude/settings.json` içinde `"cleanupPeriodDays"` değerini yükselt (örneğin `365`).
-
-## Gereksinimler
-
-- Claude Code (Pro veya Max abonelik)
-- Obsidian
-- Git
-- Python 3.10+ (hook'lar ve skill script'leri için)
-- Windows: Git for Windows (Git Bash) — hook'lar bash üzerinden çalışır. Yoksa Claude Code onları
-  PowerShell'de çalıştırır; orada başarısız olabilir ve Write/Edit çağrıları engellenebilir
-- İsteğe bağlı: pypdf (`pip install pypdf`), 10 sayfadan uzun PDF'ler ve ucuz salt-metin okuma
-  için. Kurulu değilse `ingest` 10 sayfaya kadar olan PDF'leri doğrudan okur.
-- İsteğe bağlı: YouTube transcript'leri için [yt-dlp](https://github.com/yt-dlp/yt-dlp) (yalnızca
-  altyazı, ses yok). YouTube indirmeleri bir JavaScript runtime ister; yt-dlp
-  [Deno](https://deno.com) öneriyor. YouTube'daki değişiklikler indirmeyi her an bozabilir.
-  yt-dlp yoksa `ingest` bir `.vtt`/`.srt` dosyası ya da yapıştırılmış transcript alır (YouTube'da
-  "Transkripti göster" paneli).
-
-## Skill'ler
+<details>
+<summary><b>Tüm skill başvurusu</b>: argümanlar ve her skill'in tam olarak ne yazdığı</summary>
 
 | Skill | Ne yapar |
 |---|---|
@@ -189,6 +111,8 @@ bir `.lint-skip` dosyası koy: lint o klasörün sayfalarını atlar (link hedef
 kontrolüne girmeye devam ederler) ve klasörü raporunda adıyla belirtir. Vault kökünde ve `wiki/`
 altında dikkate alınmaz. Yazma anındaki validator bu dosyayı okumaz.
 
+</details>
+
 **Çalışma modu.** Plugin ayrıca bir `tutor` [output style](https://code.claude.com/docs/en/output-styles)
 içerir: çalışma sorularında Claude önce senin tahminini ister, ipuçlarını kademeli verir, tam
 cevabı yalnızca sen istediğinde gösterir; vault işlemleri (ingest, lint, …) her zamanki gibi
@@ -199,7 +123,103 @@ Varsayılan olarak asla açık değildir. Ingest de makale veya ders kaynakları
 > **Bir skill'i mi düzenledin?** Ardından `/reload-plugins` çalıştır — yoksa mevcut oturumda eski
 > metin çalışmaya devam eder.
 
-## Hook'lar
+## Kod repolarından kullanım
+
+Claude Code'u genelde vault'ta değil, bir kod reposunda açarsın. Plugin'i vault'una yönlendirince
+aynı hafıza seninle oraya gelir: oturum başında kısa bir not, projenin hub sayfası ve push öncesi
+bir kontrol listesi.
+
+<p><img src="docs/images/projects.svg" alt="Kod reposundan kullanım: oturum başında not, vault'taki proje hub'ı ve oturumdaki ilk git push'ta kontrol listesi" width="100%"></p>
+
+**Ayarla.** Plugin'in **Vault folder** seçeneğine vault'unun klasörünü yaz: oturumda
+`/plugin configure bighead@bighead`, ya da `claude plugin install bighead@bighead --config vault_path=<vault klasörü>`. Boş bırakırsan kit yalnızca vault içinde çalışır. Claude Code başladığın klasörün
+dışındaki okumaları engelleyebileceği için vault'u kullanıcı ayarlarına da ekle
+(`"permissions": {"additionalDirectories": ["<vault klasörü>"]}`) ya da oturumu
+`claude --add-dir <vault klasörü>` ile başlat.
+
+- **project, save, handoff, playbook, query, ingest, research-deep, exam, career ve challenge** orada çalışır; diğer
+  skill'ler yalnızca vault içinde çalışır.
+- **"Bunu kaydet"** slash komut olmadan çalışır: proje kararları hub'a (değişikliği onaylayınca),
+  genel bilgi wiki'ye gider; sonraki proje onu oradan bulabilir.
+- **Koruma:** `wiki/`, `cards/`, `index.md`, `log.md` ve `hot.md`'ye yazma doğrudan geçer; vault'taki
+  diğer her yol, accept-edits modunda bile önce sorar. Vault'a yönelik shell silme ve taşıma
+  komutları reddedilir.
+
+<details>
+<summary><b>Oturum notu ve kontrol listesi</b> ayrıntılı</summary>
+
+- **Oturum başında kısa bir not** (yaklaşık 500 token) gelir: vault'un yeri, `**Repo.**` yolu bu
+  klasörü içeren (ya da isteğe bağlı `**Remote.**` satırı reponun remote'uyla eşleşen) proje
+  hub'ı ve vault dışından çalışma kuralları: yapmadan önce araştır, hub değişikliğini yazmadan önce
+  göster, tarihli wiki bilgilerini kontrol et, hub'ı ve kendi klasöründe linklediği sayfaları oku
+  ama istenmedikçe başka projeye bakma, vault
+  içeriğini repoya, commit'lere ya da PR'lara koyma. Birden çok hub eşleşirse Claude sorar; hiçbiri
+  eşleşmezse hub adı vermez. Tek hub eşleşince tarihi geçmiş ya da 7 gün içinde dolan sıradaki
+  adımları da gösterir (`📅 YYYY-MM-DD`, Obsidian Tasks biçimi) ve projenin `## People` ile
+  `## Procedures` bölümlerini işaret eder; böylece "PR öncesi" gibi listeler doğru anda okunur.
+- **Kontrol listesi:** Claude bir oturumda ilk kez `git push`, `gh pr create` ya da `gh pr merge`
+  çalıştırdığında bir hook o tek çağrıyı durdurur ve projenin `## Procedures` bölümündeki uygun
+  `### Before ...` listesini gösterir (push için yoksa "Before a PR"; merge için "Before a merge" ya
+  da "Before a release"). Claude her maddeyi kontrol eder, yapılmamış madde varsa sana sorar ve
+  komutu her maddeye cevap veren bir yorum satırı ekleyerek tekrar çalıştırır, örneğin
+  `# bighead-checklist: 1 done; 2 n/a: CSS değişmedi; 3 user ok: ekran görüntüsüz push`.
+  Hook girişleri sayar (`;` girişleri ayırır): satır yoksa, sayı yanlışsa ya da çıplak `not done`
+  varsa reddeder. Bir giriş parantez içinde kısa bir not taşıyabilir, örneğin
+  `1 done (testler geçti; lint temiz)`; `;` yalnızca bu notun içinde geçebilir. Reddedilen çağrının
+  hiçbir parçası çalışmaz, bu yüzden ret metni komutun tamamını yeniden ister. Satır
+  geçerli olunca o komut türü oturumun geri kalanında geçer; liste yoksa durdurmaz. Cevabın
+  biçimini kontrol eder, doğruluğunu değil.
+
+Gerçek bir vault'un kopyası, iki repo ve hub'ı olmayan bir klasörle kabul testinden geçti; sonuçları
+çalıştırmadan önce dondurulmuş bir spec'e göre kör bir değerlendirici puanladı: hafıza 14/14 bilgi
+ve uydurma yok, yapmadan önce araştırma, slash komutsuz kaydetme, bir projede kaydedilen bilginin
+diğerinden bulunması (bir ipucundan sonra), tarihli wiki bilgisinin PyPI'dan kontrolü, commit'lerde
+vault metni yok, shell silmeleri engelli. İlk çalıştırma beş senaryoda kaldı, çünkü proje
+oturumları vault'un `CLAUDE.md` dosyasını hiç yüklemiyor; artık oturum notu bu kuralları taşıyor.
+Tek vault, tek model, yalnızca Windows.
+
+</details>
+
+<details>
+<summary><b>Standup, kullanım raporu ve oturum kayıtları</b></summary>
+
+**Standup.** "Bu projede bugün ne yapmalıyım" dediğinde (ya da standup istediğinde) Claude
+`project standup` çalıştırır: hub'daki tarihli adımlar, People bölümü, hub güncellendiğinden beri
+gelen commit'ler ve hub'daki `**Remote.**` üzerinde salt okunur `gh` sorguları (açık PR'ların ve
+her birinin neyi beklediği, senden istenen incelemeler, sana atanan issue'lar ve milestone
+tarihleri) birleşip bugün yapılacak en fazla üç iş ve kimin kimi beklediği listesine dönüşür.
+GitHub CLI'de oturum açık olmalı; ağa sadece istendiğinde çıkar ve hiçbir şey göndermez. Takım
+arkadaşlarına mesajları senin göndermen için taslak olarak yazar.
+
+**Hub gerçek işte kullanılıyor mu?** Kit klasöründe `python skills/project/scripts/usage_report.py --human`
+Claude Code oturum kayıtlarını okur ve notunda hub adı geçen oturumlar için sayar: hub okundu mu,
+proje dosyaları düzenlendi mi, hub güncellendi mi ve proje dosyaları kaç kez hub güncellenmeden
+değişti; ayrıca kaç kontrol listesi hatırlatması gösterildiğini ve hatırlatılan komutların kaçının
+tekrar çalıştırıldığını sayar. Yalnızca okur, model çağırmaz, hiçbir şey yazmaz ve `--names` eklemedikçe proje adı
+vermez. Varsayılan aralık 14 gün (`--days 0` hepsi); `--since YYYY-AA-GG` yalnızca o günden
+sonraki hatırlatmaları sayar (bir değişiklikten sonra ölçmek için). Devam ettirilen bir oturumun
+kaydında tekrarlanan hatırlatma bir kez sayılır. Kayıt biçimi belgelenmemiş olduğu için
+sayıları kanıt değil, işaret olarak al.
+
+**Oturum kayıtlarını sakla.** Claude Code 30 günden eski oturum kayıtlarını varsayılan olarak siler
+([belge](https://code.claude.com/docs/en/claude-directory)). Daha geriye bakmak ya da ölçmek için
+`~/.claude/settings.json` içinde `"cleanupPeriodDays"` değerini yükselt (örneğin `365`).
+
+</details>
+
+## Güvenlik önlemleri
+
+Dört hook vault'u dürüst ve zor bozulur tutar. Python'un standart kütüphanesiyle çalışırlar.
+
+| Hook | Ne zaman | Ne yapar |
+|---|---|---|
+| **Guard** | yazma, düzenleme ya da shell komutundan önce | `raw/`'ı, `author: me` notlarını ve `.obsidian/`'ı korur; vault'ta shell silme ve taşımayı reddeder. |
+| **Validator** | yazma ya da düzenlemeden sonra | Sayfayı şemaya göre kontrol eder; sorunlar düzeltmesi için doğrudan Claude'a döner. |
+| **Oturum başlangıcı** | oturum açılınca | Bir kod reposundan çalışırken kısa notu ekler. |
+| **Kontrol listesi** | ilk `git push`, `gh pr create` ya da `gh pr merge` | Projenin kontrol listesini gösterir ve her madde için cevap ister. |
+
+<details>
+<summary><b>Her hook neyi kontrol eder, sınırları neler</b></summary>
 
 **Guard.** Plugin, bir vault içinde (`raw/` klasörü ve `# Vault Schema & Rules` ile başlayan bir `CLAUDE.md`
 olan klasör) her `Write`, `Edit` ve `NotebookEdit` öncesinde çalışan bir `PreToolUse` hook'u içerir.
@@ -210,7 +230,7 @@ olan klasör) her `Write`, `Edit` ve `NotebookEdit` öncesinde çalışan bir `P
 - herhangi bir `.obsidian/` klasörünün altındaki her şey
 
 Vault dışında hiçbir şey yapmaz. Guard vault içinde kendisi hata verirse, düzenlemeyi geçirmek
-yerine engeller. Vault dışında açılmış bir oturumda ("Başka proje klasörlerinden kullanım"),
+yerine engeller. Vault dışında açılmış bir oturumda ("Kod repolarından kullanım"),
 `wiki/`, `cards/`, `index.md`, `log.md` ve `hot.md` dışındaki her vault yolu önce sorar.
 
 **Shell komutları.** Guard `Bash` ve `PowerShell` komutlarını da okur. Vault'u (ya da **Vault
@@ -227,7 +247,7 @@ görülmez. Geri kalan metinde fiil nerede olursa olsun sayılır; bu yüzden va
 bir `echo rm` ya da `grep -r rm .` da reddedilir, bir guard için güvenli taraf. `raw/` dışında oluşturulmuş, bir raw dosyasına giden hard link sıradan bir dosya gibi
 görünür, bu yüzden korunmaz.
 
-**Oturum başlangıcı.** Bir `SessionStart` hook'u "Başka proje klasörlerinden kullanım" bölümündeki
+**Oturum başlangıcı.** Bir `SessionStart` hook'u "Kod repolarından kullanım" bölümündeki
 kısa notu ekler. **Vault folder** boşsa, vault içinde ya da herhangi bir hatada sessiz kalır.
 
 **Kontrol listesi.** Proje oturumunda `git push`, `gh pr create` ve `gh pr merge` üzerinde çalışan
@@ -252,6 +272,8 @@ hatalarında hiçbir şeyi engellemez.
 Python 3 bulunamazsa guard ve validator bir uyarı yazar ve devre dışı kalır; oturum başlangıcı
 hook'u sessiz kalır.
 
+</details>
+
 ## Arama gerekiyor mu?
 
 Yazarın kendi wiki'sinde henüz değil. `/bighead:query` sayfaları arama motoru olmadan, `index.md`'yi
@@ -264,6 +286,8 @@ buldu. Script'ler tek başına 22 sorunun 8 ile 13'ünü buldu. Bu yüzden arama
 kendi vault'unu ölçebilmen için kit'te geliyor ([docs/architecture.md](docs/architecture.md) içinde
 "Measuring page finding"). Sınırlar: tek ve küçük bir wiki, yalnızca sayfa bulma, toplam 37 soru.
 
+<p><img src="docs/images/answer-test.svg" alt="Cevap testi, 28 bilgi sorusu: ham kaynaklar üzerinde grep 26, ham parçalar üzerinde BM25 23, /bighead:query 22, yalnızca wiki sayfaları 20" width="100%"></p>
+
 Aynı vault'ta (15 kaynak, 28 bilgi sorusu) daha sonraki bir cevap testi, yöntemlerin yalnızca sayfa
 bulmayı değil, cevaplamayı ne kadar iyi yaptığını ölçtü: ham kaynaklar üzerinde grep 26,
 ham parçalar üzerinde BM25 23, `/bighead:query` 22, yalnızca wiki sayfaları 20 soruyu doğru
@@ -271,6 +295,57 @@ cevapladı; token maliyetleri benzerdi (soru başına grep ~11,6k, query ~10,2k)
 uydurmadı; wiki ayrıntıları sıkıştırırken kaybetti. `/bighead:query` wiki'nin yetmediğini fark
 edince ham kaynaklara döner; bu, kaybolan ayrıntının bir kısmını geri kazandırır, hepsini değil.
 Tek ve küçük bir derlem; bunu bir benchmark değil, bir ipucu olarak oku.
+
+## Kurulum
+
+Terminalde:
+
+```
+claude plugin marketplace add erayozenn/BigHead-2ndBrain
+claude plugin install bighead@bighead
+claude plugin list        # bighead@bighead  Status: ✔ enabled
+```
+
+Ya da bir Claude Code oturumunda: `/plugin marketplace add erayozenn/BigHead-2ndBrain`, ardından
+`/plugin install bighead@bighead` — bu, plugin'in panelini açar; kurulumu orada
+onaylarsın. Sonra yeni bir oturum başlat (veya `/reload-plugins` çalıştır).
+
+Ardından boş bir klasörde (veya mevcut bir Obsidian vault'unda) `/bighead:init` çalıştır ve [docs/obsidian-setup.md](docs/obsidian-setup.md)
+adımlarını izle.
+
+### Gereksinimler
+
+- Claude Code (Pro veya Max abonelik)
+- Obsidian
+- Git
+- Python 3.10+ (hook'lar ve skill script'leri için)
+- Windows: Git for Windows (Git Bash) — hook'lar bash üzerinden çalışır. Yoksa Claude Code onları
+  PowerShell'de çalıştırır; orada başarısız olabilir ve Write/Edit çağrıları engellenebilir
+- İsteğe bağlı: pypdf (`pip install pypdf`), 10 sayfadan uzun PDF'ler ve ucuz salt-metin okuma
+  için. Kurulu değilse `ingest` 10 sayfaya kadar olan PDF'leri doğrudan okur.
+- İsteğe bağlı: YouTube transcript'leri için [yt-dlp](https://github.com/yt-dlp/yt-dlp) (yalnızca
+  altyazı, ses yok). YouTube indirmeleri bir JavaScript runtime ister; yt-dlp
+  [Deno](https://deno.com) öneriyor. YouTube'daki değişiklikler indirmeyi her an bozabilir.
+  yt-dlp yoksa `ingest` bir `.vtt`/`.srt` dosyası ya da yapıştırılmış transcript alır (YouTube'da
+  "Transkripti göster" paneli).
+
+### Güncelleme
+
+Bu marketplace için otomatik güncelleme varsayılan olarak kapalıdır, bu yüzden elle güncelle:
+
+```
+claude plugin update bighead@bighead
+```
+
+Sonra yeni bir oturum başlat (veya `/reload-plugins` çalıştır). Otomatik güncelleme için `/plugin`
+panelini aç, **Marketplaces** sekmesinde `bighead`'i seç ve **Enable auto-update**'i seç. Vault'un
+değişmez.
+
+0.8.0'dan itibaren vault'un `.claude/settings.json` dosyası her yol kuralını iki kez listeler:
+`/raw/**` (vault köküne bağlı) ve `./raw/**` (o anki klasör). Böylece Claude `cd wiki` çalıştırsa
+da kurallar geçerli kalır. 0.8.0'dan önce kurulmuş bir vault eski dosyasını korur: `/` ile başlayan
+satırları `templates/vault/claude-settings.json.tmpl` dosyasından `deny` ve `ask` listelerine elle
+kopyala.
 
 ## Teşekkür
 
@@ -289,6 +364,10 @@ Tek ve küçük bir derlem; bunu bir benchmark değil, bir ipucu olarak oku.
 
 Yalnızca fikirler: hiçbirinden kod veya metin kopyalanmadı; buradaki kurallar ve script'ler
 sıfırdan yazıldı.
+
+Fontlar: README şekilleri [Newsreader](https://github.com/productiontype/Newsreader) ve
+[IBM Plex Mono](https://github.com/IBM/plex) fontlarının alt kümelerini gömer; ikisi de SIL Open Font
+License 1.1 altındadır.
 
 ## Lisans
 
